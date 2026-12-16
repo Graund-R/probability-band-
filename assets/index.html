@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Полоса вероятностей</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d20;color:#fff4e9;font:16px Arial,sans-serif;min-height:100svh;background-image:radial-gradient(ellipse at top,#2e2049,transparent 65%)}main{width:min(94%,820px);margin:auto;padding:24px 0;text-align:center}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:20px}strong{font-size:clamp(16px,3vw,23px);letter-spacing:-.7px}b,small,footer,nav{font:bold 14px monospace}small,footer{color:#c3b4df}button{cursor:pointer;touch-action:manipulation;font:bold 17px Arial;color:inherit;background:#382958;border:2px solid #705098;box-shadow:0 4px #1a122e;border-radius:9px;padding:15px 20px;transition:.13s}button:enabled:hover{filter:brightness(1.2);transform:translateY(-2px)}button:active{translate:0 3px}button:disabled{cursor:default}header button{padding:8px 12px;font-size:14px}nav{gap:4px;margin-bottom:12px;color:#ac9cc6}nav span{flex:1;padding:10px 0;border-bottom:4px solid #423459}nav .now{color:#ffda69;border-color:currentColor}nav .done{color:#70edcd;border-color:currentColor}section{border:2px solid #594476;background:#201833;border-radius:17px;overflow:hidden;box-shadow:0 12px 40px #09061566}#scene{position:relative}canvas{width:100%;display:block;image-rendering:pixelated}#floating{position:absolute;inset:0;display:grid;place-items:center;animation:float 3s ease-in-out infinite}svg{width:20%;height:80%;filter:drop-shadow(0 5px #32164288)}@keyframes float{50%{transform:translateY(-6px)}}article{padding:28px 16px 35px}h1{font-size:clamp(26px,5vw,39px);margin:10px 0;letter-spacing:-1px}p{color:#d2c5e7;line-height:1.45;margin:8px auto 23px}article>b,em{color:#ffd365;font-style:normal;letter-spacing:1px}.go{background:#ffcf56;border-color:#ffe596;color:#27162c;box-shadow:0 5px #b96a31;min-width:min(280px,100%);font-size:19px}.row{justify-content:center;max-width:530px;margin:auto}.row button{flex:1;padding:16px 4px;min-width:0}.row svg{display:block;width:88%;height:75px;margin:auto auto 10px}footer{margin:20px 4px;font-size:13px}dialog{background:#271e3e;color:white;border:2px solid #795baa;border-radius:15px;max-width:min(92%,460px);line-height:1.6}dialog::backdrop{background:#090613cc}#dial{height:166px;width:166px;border-radius:50%;background:conic-gradient(#57ebc3 90deg,#fa6684 90deg);border:6px solid #ffe4a0;box-shadow:0 0 0 5px #503663;display:grid;place-items:center;transition:transform 2.4s cubic-bezier(.16,.67,.13,1)}#dial:after{content:'✦';font-size:30px;background:#281a3f;border:4px solid #ffe4a0;border-radius:50%;padding:5px 11px}aside{width:166px;margin:20px auto;position:relative}aside:before{content:'▼';position:absolute;top:-21px;left:calc(50% - 14px);color:white;z-index:1;font-size:30px;text-shadow:0 2px 3px black}#bar{height:7px;background:#48365c;border-radius:4px;overflow:hidden;margin:12px auto}#bar div{background:#65edcd;height:100%}.good{color:#65edcd}.bad{color:#ff859f}#panel{animation:appear .24s}@keyframes appear{from{opacity:.45;transform:translateY(4px)}}@media(max-width:600px){main{padding:14px 0}nav,footer{font-size:11px}nav span{display:grid;gap:5px}canvas{height:180px;object-fit:cover}svg{width:36%}article{padding:22px 12px 28px}.row{gap:6px}.row button{font-size:15px}header button{padding:8px}body{font-size:15px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main><header><strong><em>⚄</em> Полоса вероятностей</strong><button onclick="rules.showModal()">Правила</button></header><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
+<dialog id="rules"><h2>Как открыть кейс</h2>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) возвращает к началу. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Во время счёта таймер продолжает идти.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
+<script>
+const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),rand=n=>Math.floor(Math.random()*n)
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+let sky=ctx.createLinearGradient(0,0,0,106);['#241649','#643486','#d15385','#ff915c','#331947'].forEach((c,i)=>sky.addColorStop(i/4,c));rect(0,0,360,106,sky)
+for(let i=0;i<110;i++){let x=rand(360),y=rand(52);rect(x,y,1,1,'#ffe9c9');if(i%10==0){rect(x-1,y,3,1,'white');rect(x,y-1,1,3,'white')}}
+for(let y=-39;y<=39;y++){let w=Math.round(Math.sqrt(1521-y*y));if(y<9||y%5>0)rect(180-w,54+y,2*w,1,y<0?'#ffcd81':'#ffaf6d')}
+for(let i=0;i<38;i++){let x=rand(360),y=29+rand(44);rect(x,y,rand(45),2,'#ffb38865')}
+;['#864080','#502967','#2d1b50','#201833'].forEach((color,j)=>{
+let h=0;for(let x=0;x<360;x++){h=h*.88+rand(5)-2;let d=Math.abs(x-180),y=Math.round(79+j*9-d*.21+Math.sin(x*.09+j*5)*7+h);rect(x,y,1,110,color)
+if(j>=2&&rand(6)==0){let s=3+rand(15);for(let i=0;i<s;i++){let w=Math.floor(i/4);rect(x-w,y-s+i,w*2+1,2,color)}}}})
+rect(0,104,360,2,'#201833')
+const sprites={
+key:['..ooooo..........','.oyyyyyo.........','oywwwyyyo........','oyyoooyyooooooooo','owyoooywwwwwwwwyo','oyyoooyyyyyyyyyyo','oyyyyyyyaaaaaaaao','.oaaaaaoooyyoyyoo','..ooooo..oaaooaao','.........ooo.ooo.'],
+box:['.....oooo......','....oyyyyo.....','.ooooooooooooo.','oyyyyyyyyyyyyyo','owwwwwwwwwwwwyo','oaaaaaaaaaaaaao','ooooooyyyoooooo','.opppoybyopppo.','.ovvvoyyyovvvo.','.ovvvvooovvvvo.','.opppppppppppo.','.ooooooooooooo.'],
+lock:['....ooooo....','...owwwwwo...','..owpooopwo..','..owo...owo..','..opo...opo..','.ooooooooooo.','oyyyyyyyyyyyo','owwwwwwwwwwyo','oyyyyoooyyyyo','oyyyyoooyyyyo','oyyyyyoyyyyyo','oaaaaaaaaaaao','.ooooooooooo.'],
+orb:['....oooo....','..ooyyyyoo..','.oyywwwyyyo.','.oywwyyyyyo.','oywwyyyyyyyo','oyyyyyyyyyyo','oyyyyyyyyyao','oyyyyyyyyaao','.oyyyyyyaao.','.oaaaaaaaao.','..ooaaaaoo..','....oooo....'],
+gem:['.....oo.....','....owgo....','...owgggo...','..owgggggo..','.owgggggggo.','owwwwwgggggo','.oggggggggo.','..oggggggo..','...oggggo...','....oggo....','.....oo.....']}
+function icon(k){let a=sprites[k],c={o:'#2c163b',y:'#ffce39',a:'#e07b2e',w:'#fff8ca',p:'#af82fa',v:'#7350bd',b:'#241a35',g:'#44ffcd'};return '<svg aria-hidden="true" viewBox="0 0 17 '+a.length+'" shape-rendering="crispEdges">'+a.map((r,y)=>[...r].map((s,x)=>c[s]?'<rect width="1" height="1" x="'+(x+(17-Math.max(...a.map(t=>t.length)))/2)+'" y="'+y+'" fill="'+c[s]+'"/>':'').join('')).join('')+'</svg>'}
+let stage=0,runs=1,fails=0,saves=0,timer,end,idx,correct,mode
+const names=['Труд','Случай','Судьба']
+function view(title,msg,body,pic='key',tag='ЭТАП 0'+(stage+1)+' / 03'){
+$('nav').innerHTML=names.map((n,i)=>'<span class="'+(stage===i?'now':stage>i?'done':'')+'">'+(stage>i?'✓':'0'+(i+1))+' '+n+'</span>').join('')
+$('#floating').innerHTML=icon(pic)
+$('article').innerHTML='<div id="panel"><b>'+tag+'</b><h1>'+title+'</h1><p>'+msg+'</p>'+body+'</div>'
+$('footer').innerHTML='<span>Заходы '+runs+'</span><span>Неудачи '+fails+'</span><span>Спасения '+saves+'</span>'
+}
+function go(label,fn){return '<button class="go" onclick="'+fn+'()">'+label+'</button>'}
+function choices(items){return '<div class="row">'+items.map((s,i)=>'<button onclick="pick('+i+')">'+s+'</button>').join('')+'</div>'}
+function start(){mode='ready';view('Гонка со временем','Реши три примера за 15 секунд. Ошибка отправит тебя к колесу судьбы.',go('Начать испытание →','math'))}
+function math(){mode='math';idx=0;end=Date.now()+15000;example();timer=setInterval(tick,40)}
+function tick(){let t=end-Date.now();if(t<=0)return lose('Время вышло');$('#time').textContent=(t/1000).toFixed(1)+' с';$('#bar div').style.cssText='width:'+t/150+'%;background:'+(t<4000?'#ff6687':'#65edcd')}
+function example(){let a=11+rand(30),b=2+rand(10),op=rand(3);if(op===2)a=3+rand(7);let result=[a+b,a-b,a*b][op];correct=rand(4);let opts=[result];while(opts.length<4){let n=result+rand(11)-5;if(n>=0&&!opts.includes(n))opts.push(n)};[opts[0],opts[correct]]=[opts[correct],opts[0]];view(a+[' + ',' − ',' × '][op]+b+' = ?','Пример '+(idx+1)+' из 3 · <b id="time"></b><div id="bar"><div></div></div>',choices(opts),'orb');tick()}
+function play(){mode='pick'
+if(!stage)return start()
+if(stage===1)view('Где ключ?','Открой одну из трёх коробок.',choices([1,2,3].map(n=>icon('box')+'№ '+n)),'box')
+if(stage===2)view('Последний замок','Ключ у тебя. Какой из замков откроет кейс?',choices(['Левый','Правый'].map(n=>icon('lock')+n)),'key')}
+function pick(i){
+if(mode==='math'){if(Date.now()>=end)return lose('Время вышло');if(i!==correct)return lose('Ошибка в примере');if(++idx<3)return example();clearInterval(timer);return win('Все три ответа верны')}
+if(mode!=='pick')return
+if(stage===1){let n=rand(3);return n===i?win('Ключ найден'):lose('Ключ был в коробке № '+(n+1))}
+if(stage===2)return rand(2)===i?win('Кейс открыт!'):lose('Ключ не подошёл')}
+function win(t){mode='result';stage++;if(stage===3)return view(t,'Вкусняшки разблокированы! Ты прошёл все три этапа за '+runs+' '+(runs%10===1&&runs%100!==11?'заход':runs%10>=2&&runs%10<=4&&!(runs%100>=12&&runs%100<=14)?'захода':'заходов')+'.<br>Неудачи — '+fails+' · Спасения — '+saves,go('Сыграть ещё','again'),'gem','ПОБЕДА')
+view(t,'Следующий этап — «'+names[stage]+'».',go('Дальше →','play'),stage===2?'key':'gem','ЭТАП 0'+stage+' ПРОЙДЕН')}
+function again(){runs=1;fails=saves=stage=0;start()}
+function lose(reason){clearInterval(timer);mode='wheel';fails++;view('Колесо судьбы','<span class="good">25% · повтор</span> &nbsp; <span class="bad">75% · сброс</span>','<aside><div id="dial"></div></aside>'+go('Крутить колесо','spin'),'box',reason)}
+function spin(){if(mode!=='wheel')return;mode='spin';$('.go').disabled=true;let angle=rand(360)+.5;$('#dial').style.transform='rotate('+(1800-angle)+'deg)';setTimeout(()=>{let ok=angle<90;if(ok)saves++;else{runs++;stage=0}mode='result';view(ok?'Ещё одна попытка':'Полный сброс',ok?'Этап «'+names[stage]+'» сохранён. Испытание обновлено.':'Прогресс потерян. Начинаем с первого этапа.',go(ok?'Повторить':'Вернуться к старту','play'),ok?'gem':'box',ok?'СПАСЕНИЕ · 25%':'СБРОС · 75%')},2550)}
+start()
+</script></html>

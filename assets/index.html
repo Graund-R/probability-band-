@@ -1,9 +1,19 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Полоса вероятностей</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100d20;color:#fff4e9;font:16px Arial,sans-serif;min-height:100svh;background-image:radial-gradient(ellipse at top,#2e2049,transparent 65%)}main{width:min(94%,820px);margin:auto;padding:24px 0;text-align:center}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:20px}strong{font-size:clamp(16px,3vw,23px);letter-spacing:-.7px}b,small,footer,nav{font:bold 14px monospace}small,footer{color:#c3b4df}button{cursor:pointer;touch-action:manipulation;font:bold 17px Arial;color:inherit;background:#382958;border:2px solid #705098;box-shadow:0 4px #1a122e;border-radius:9px;padding:15px 20px;transition:.13s}button:enabled:hover{filter:brightness(1.2);transform:translateY(-2px)}button:active{translate:0 3px}button:disabled{cursor:default}header button{padding:8px 12px;font-size:14px}nav{gap:4px;margin-bottom:12px;color:#ac9cc6}nav span{flex:1;padding:10px 0;border-bottom:4px solid #423459}nav .now{color:#ffda69;border-color:currentColor}nav .done{color:#70edcd;border-color:currentColor}section{border:2px solid #594476;background:#201833;border-radius:17px;overflow:hidden;box-shadow:0 12px 40px #09061566}#scene{position:relative}canvas{width:100%;display:block;image-rendering:pixelated}#floating{position:absolute;inset:0;display:grid;place-items:center;animation:float 3s ease-in-out infinite}svg{width:20%;height:80%;filter:drop-shadow(0 5px #32164288)}@keyframes float{50%{transform:translateY(-6px)}}article{padding:28px 16px 35px}h1{font-size:clamp(26px,5vw,39px);margin:10px 0;letter-spacing:-1px}p{color:#d2c5e7;line-height:1.45;margin:8px auto 23px}article>b,em{color:#ffd365;font-style:normal;letter-spacing:1px}.go{background:#ffcf56;border-color:#ffe596;color:#27162c;box-shadow:0 5px #b96a31;min-width:min(280px,100%);font-size:19px}.row{justify-content:center;max-width:530px;margin:auto}.row button{flex:1;padding:16px 4px;min-width:0}.row svg{display:block;width:88%;height:75px;margin:auto auto 10px}footer{margin:20px 4px;font-size:13px}dialog{background:#271e3e;color:white;border:2px solid #795baa;border-radius:15px;max-width:min(92%,460px);line-height:1.6}dialog::backdrop{background:#090613cc}#dial{height:166px;width:166px;border-radius:50%;background:conic-gradient(#57ebc3 90deg,#fa6684 90deg);border:6px solid #ffe4a0;box-shadow:0 0 0 5px #503663;display:grid;place-items:center;transition:transform 2.4s cubic-bezier(.16,.67,.13,1)}#dial:after{content:'✦';font-size:30px;background:#281a3f;border:4px solid #ffe4a0;border-radius:50%;padding:5px 11px}aside{width:166px;margin:20px auto;position:relative}aside:before{content:'▼';position:absolute;top:-21px;left:calc(50% - 14px);color:white;z-index:1;font-size:30px;text-shadow:0 2px 3px black}#bar{height:7px;background:#48365c;border-radius:4px;overflow:hidden;margin:12px auto}#bar div{background:#65edcd;height:100%}.good{color:#65edcd}.bad{color:#ff859f}#panel{animation:appear .24s}@keyframes appear{from{opacity:.45;transform:translateY(4px)}}@media(max-width:600px){main{padding:14px 0}nav,footer{font-size:11px}nav span{display:grid;gap:5px}canvas{height:180px;object-fit:cover}svg{width:36%}article{padding:22px 12px 28px}.row{gap:6px}.row button{font-size:15px}header button{padding:8px}body{font-size:15px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+main{max-width:610px}#scene canvas{height:clamp(120px,35vw,175px);object-fit:cover}
+article{padding:20px 15px 24px}#panel>button,.stack button{width:100%;margin-top:10px}button:disabled{opacity:.55}
+.stack{max-width:410px;margin:auto}.pair{display:flex;gap:9px}.pair button{flex:1;padding:14px 5px;font-size:15px}
+input{width:100%;font:bold 26px monospace;color:white;border:2px solid #715993;background:#160f29;border-radius:9px;padding:13px;text-align:center}
+p{margin-bottom:12px}#hint{display:block;margin-top:14px;line-height:1.5}#balance{font-size:clamp(32px,10vw,54px);color:#ffda69}
+.entry{display:flex;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid #503e68;padding:13px 0;gap:8px}
+.entry small{display:block;font-size:12px;margin-top:5px}.entry b{text-align:right;white-space:nowrap}
+#plot{width:100%;height:auto;filter:none;margin:12px 0}dialog{max-height:85svh;overflow:auto}
+@media(max-height:700px){#scene canvas{height:95px}article{padding:15px}header{margin-bottom:10px}button{padding:12px}}
 </style>
 <main><header><strong><em>⚄</em> Полоса вероятностей</strong><button onclick="rules.showModal()">Правила</button></header><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
-<dialog id="rules"><h2>Как открыть кейс</h2>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) возвращает к началу. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Во время счёта таймер продолжает идти.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
+<dialog id="rules"><h2>Как открыть кейс</h2>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка дня даётся раз в сутки по местному времени телефона. Победа приносит 100 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
 <script>
 const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),rand=n=>Math.floor(Math.random()*n)
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
@@ -22,33 +32,203 @@ lock:['....ooooo....','...owwwwwo...','..owpooopwo..','..owo...owo..','..opo...o
 orb:['....oooo....','..ooyyyyoo..','.oyywwwyyyo.','.oywwyyyyyo.','oywwyyyyyyyo','oyyyyyyyyyyo','oyyyyyyyyyao','oyyyyyyyyaao','.oyyyyyyaao.','.oaaaaaaaao.','..ooaaaaoo..','....oooo....'],
 gem:['.....oo.....','....owgo....','...owgggo...','..owgggggo..','.owgggggggo.','owwwwwgggggo','.oggggggggo.','..oggggggo..','...oggggo...','....oggo....','.....oo.....']}
 function icon(k){let a=sprites[k],c={o:'#2c163b',y:'#ffce39',a:'#e07b2e',w:'#fff8ca',p:'#af82fa',v:'#7350bd',b:'#241a35',g:'#44ffcd'};return '<svg aria-hidden="true" viewBox="0 0 17 '+a.length+'" shape-rendering="crispEdges">'+a.map((r,y)=>[...r].map((s,x)=>c[s]?'<rect width="1" height="1" x="'+(x+(17-Math.max(...a.map(t=>t.length)))/2)+'" y="'+y+'" fill="'+c[s]+'"/>':'').join('')).join('')+'</svg>'}
-let stage=0,runs=1,fails=0,saves=0,timer,end,idx,correct,mode
 const names=['Труд','Случай','Судьба']
-function view(title,msg,body,pic='key',tag='ЭТАП 0'+(stage+1)+' / 03'){
-$('nav').innerHTML=names.map((n,i)=>'<span class="'+(stage===i?'now':stage>i?'done':'')+'">'+(stage>i?'✓':'0'+(i+1))+' '+n+'</span>').join('')
-$('#floating').innerHTML=icon(pic)
-$('article').innerHTML='<div id="panel"><b>'+tag+'</b><h1>'+title+'</h1><p>'+msg+'</p>'+body+'</div>'
-$('footer').innerHTML='<span>Заходы '+runs+'</span><span>Неудачи '+fails+'</span><span>Спасения '+saves+'</span>'
+const money=n=>n.toLocaleString('ru-RU')+' ₽'
+function day(){
+ const d=new Date()
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
-function go(label,fn){return '<button class="go" onclick="'+fn+'()">'+label+'</button>'}
-function choices(items){return '<div class="row">'+items.map((s,i)=>'<button onclick="pick('+i+')">'+s+'</button>').join('')+'</div>'}
-function start(){mode='ready';view('Гонка со временем','Реши три примера за 15 секунд. Ошибка отправит тебя к колесу судьбы.',go('Начать испытание →','math'))}
-function math(){mode='math';idx=0;end=Date.now()+15000;example();timer=setInterval(tick,40)}
-function tick(){let t=end-Date.now();if(t<=0)return lose('Время вышло');$('#time').textContent=(t/1000).toFixed(1)+' с';$('#bar div').style.cssText='width:'+t/150+'%;background:'+(t<4000?'#ff6687':'#65edcd')}
-function example(){let a=11+rand(30),b=2+rand(10),op=rand(3);if(op===2)a=3+rand(7);let result=[a+b,a-b,a*b][op];correct=rand(4);let opts=[result];while(opts.length<4){let n=result+rand(11)-5;if(n>=0&&!opts.includes(n))opts.push(n)};[opts[0],opts[correct]]=[opts[correct],opts[0]];view(a+[' + ',' − ',' × '][op]+b+' = ?','Пример '+(idx+1)+' из 3 · <b id="time"></b><div id="bar"><div></div></div>',choices(opts),'orb');tick()}
-function play(){mode='pick'
-if(!stage)return start()
-if(stage===1)view('Где ключ?','Открой одну из трёх коробок.',choices([1,2,3].map(n=>icon('box')+'№ '+n)),'box')
-if(stage===2)view('Последний замок','Ключ у тебя. Какой из замков откроет кейс?',choices(['Левый','Правый'].map(n=>icon('lock')+n)),'key')}
+let db,timer,screen,shownDay,locked=false
+function errorPage(){
+ locked=true
+ clearInterval(timer)
+ $('main').innerHTML='<h2>Не удалось сохранить или прочитать данные</h2><p>Освободи место и перезапусти приложение. Не очищай его данные.</p>'
+}
+function save(){
+ if(locked)throw Error('storage')
+ try{
+  const s=JSON.stringify(db)
+  if(window.Pocket){if(!Pocket.write(s))throw Error('write')}
+  else localStorage.setItem('polosa3',s)
+ }catch(e){errorPage();throw e}
+}
+function show(title,msg,body,pic,tag){
+ const g=db.game
+ $('nav').hidden=!g
+ $('footer').hidden=!g
+ $('#scene').hidden=screen==='stats'
+ $('nav').innerHTML=names.map((n,i)=>'<span class="'+(g?.stage===i?'now':g?.stage>i?'done':'')+'">0'+(i+1)+' '+n+'</span>').join('')
+ $('#floating').innerHTML=icon(pic)
+ $('article').innerHTML='<div id="panel"><b>'+tag+'</b><h1>'+title+'</h1><p>'+msg+'</p>'+body+'</div>'
+ if(g)$('footer').innerHTML='<span>'+kind(g)+'</span><span>'+money(g.amount)+'</span><span>Спасения '+g.saves+'</span>'
+}
+const kind=g=>g.type==='daily'?'За день':g.type==='bet'?'Удвоение':'Расход'
+const button=(label,action,primary=false,off=false)=>'<button '+(off?'disabled':'')+' class="'+(primary?'go':'')+'" onclick="'+action+'">'+label+'</button>'
+const back=()=>button('На главную','home()')
+function home(){
+ if(db.game)return resume()
+ shownDay=day()
+ screen='home'
+ const used=db.last>=shownDay
+ show('<span id="balance">'+money(db.balance)+'</span>',used?'Сегодня попытка использована':'Сегодня можно получить <em>100 ₽</em>',
+ '<div class="stack">'+button(used?'Следующая попытка завтра':'Испытание дня · +100 ₽',"begin('daily')",true,used)+
+ button('Всё или ничего',"amountForm('bet')",false,!db.balance)+
+ '<div class="pair">'+button('Списать расход',"amountForm('spend')",false,!db.balance)+button('Статистика','stats()')+'</div></div>','key','НА ВКУСНЯШКИ')
+}
+function amountForm(type){
+ if(db.game||!db.balance)return
+ screen=type
+ const bet=type==='bet'
+ show(bet?'Всё или ничего':'Записать расход','Доступно '+money(db.balance),
+ '<div class="stack"><input id="amount" aria-label="Сумма в рублях" inputmode="numeric" placeholder="Сумма в ₽" maxlength="16" oninput="preview()"><div class="pair">'+button('Половина','fillAmount(2)')+button('Всё','fillAmount(1)')+'</div><small id="hint"></small>'+
+ button(bet?'Начать игру':'Подтвердить расход','confirmAmount()',true,true)+back()+'</div>',bet?'box':'orb',bet?'УДВОЕНИЕ':'БЮДЖЕТ')
+ preview()
+}
+function fillAmount(n){$('#amount').value=Math.max(1,Math.floor(db.balance/n));preview()}
+function preview(){
+ const raw=$('#amount').value,n=Number(raw),bet=screen==='bet'
+ const ok=/^\d+$/.test(raw)&&n>0&&n<=db.balance&&Number.isSafeInteger(db.balance+(bet?n:0))
+ $('#hint').innerHTML=ok?(bet?'Победа → '+money(db.balance+n)+'<br>Поражение → '+money(db.balance-n):'Останется '+money(db.balance-n)):'Введи целую сумму от 1 до '+money(db.balance)
+ $('.go').disabled=!ok
+ return ok?n:0
+}
+function confirmAmount(){
+ if(db.game||!['bet','spend'].includes(screen))return
+ const n=preview()
+ if(!n)return
+ if(screen==='bet')return begin('bet',n)
+ db.balance-=n
+ record({type:'spend',amount:n},-n)
+ save();home()
+}
+function record(g,delta,won){
+ db.log.push({time:Date.now(),type:g.type,amount:g.amount,saves:g.saves,delta,won,balance:db.balance})
+}
+function begin(type,n=100){
+ if(db.game||locked)return
+ if(type==='daily'){
+  if(screen!=='home'||db.last>=day())return home()
+  db.last=day()
+ }else{
+  if(screen!=='bet'||!Number.isSafeInteger(n)||n<1||n>db.balance)return
+  db.balance-=n
+ }
+ db.game={type,amount:n,stage:0,saves:0,mode:'ready'}
+ save();resume()
+}
+function question(g){
+ let a=11+rand(30),b=2+rand(10),op=rand(3)
+ if(op===2)a=3+rand(7)
+ const result=[a+b,a-b,a*b][op],opts=[result]
+ while(opts.length<4){let n=result+rand(11)-5;if(n>=0&&!opts.includes(n))opts.push(n)}
+ g.correct=rand(4)
+ ;[opts[0],opts[g.correct]]=[opts[g.correct],opts[0]]
+ g.options=opts;g.text=a+[' + ',' − ',' × '][op]+b+' = ?'
+}
+function math(){
+ const g=db.game
+ if(!g||g.mode!=='ready')return
+ g.mode='math';g.idx=0;g.end=Date.now()+15000;question(g);save();resume()
+}
+function tick(){
+ const g=db.game
+ if(g?.mode!=='math')return
+ let t=g.end-Date.now()
+ if(t<=0)return lose('Время вышло')
+ $('#time').textContent=(t/1000).toFixed(1)+' с'
+ $('#bar div').style.cssText='width:'+Math.min(100,t/150)+'%;background:'+(t<4000?'#ff6687':'#65edcd')
+}
+function choices(items){return '<div class="row">'+items.map((s,i)=>button(s,'pick('+i+')')).join('')+'</div>'}
+function resume(){
+ clearInterval(timer)
+ const g=db.game
+ if(!g)return home()
+ screen='game'
+ const tag='ЭТАП 0'+(g.stage+1)+' / 03'
+ if(g.mode==='ready')return show('Гонка со временем','Три примера за 15 секунд. Таймер пойдёт после старта.',button('Начать отсчёт','math()',true),'orb',tag)
+ if(g.mode==='math'){
+  show(g.text,'Пример '+(g.idx+1)+' из 3 · <b id="time"></b><div id="bar"><div></div></div>',choices(g.options),'orb',tag)
+  timer=setInterval(tick,60);tick();return
+ }
+ if(g.mode==='wheel')return show('Колесо судьбы','<span class="good">25% · повтор</span> &nbsp; <span class="bad">75% · конец игры</span>','<aside><div id="dial"></div></aside>'+button('Крутить колесо','spin()',true),'box',g.reason)
+ if(g.mode==='spin')return settle()
+ if(g.mode==='saved')return show('Ещё одна попытка','Этап «'+names[g.stage]+'» сохранён. Задание обновлено.',button('Повторить','advance()',true),'gem','СПАСЕНИЕ · 25%')
+ if(g.mode==='next')return show(g.stage===1?'Все три ответа верны':'Ключ найден','Дальше — «'+names[g.stage]+'».',button('Дальше →','advance()',true),g.stage===1?'gem':'key','ЭТАП ПРОЙДЕН')
+ if(g.stage===1)return show('Где ключ?','Открой одну из трёх коробок.',choices([1,2,3].map(n=>icon('box')+'№ '+n)),'box',tag)
+ show('Последний замок','Какой замок откроет кейс?',choices(['Левый','Правый'].map(n=>icon('lock')+n)),'key',tag)
+}
+function advance(){
+ const g=db.game
+ if(!g||!['saved','next'].includes(g.mode))return
+ g.mode=g.stage?'pick':'ready'
+ save();resume()
+}
 function pick(i){
-if(mode==='math'){if(Date.now()>=end)return lose('Время вышло');if(i!==correct)return lose('Ошибка в примере');if(++idx<3)return example();clearInterval(timer);return win('Все три ответа верны')}
-if(mode!=='pick')return
-if(stage===1){let n=rand(3);return n===i?win('Ключ найден'):lose('Ключ был в коробке № '+(n+1))}
-if(stage===2)return rand(2)===i?win('Кейс открыт!'):lose('Ключ не подошёл')}
-function win(t){mode='result';stage++;if(stage===3)return view(t,'Вкусняшки разблокированы! Ты прошёл все три этапа за '+runs+' '+(runs%10===1&&runs%100!==11?'заход':runs%10>=2&&runs%10<=4&&!(runs%100>=12&&runs%100<=14)?'захода':'заходов')+'.<br>Неудачи — '+fails+' · Спасения — '+saves,go('Сыграть ещё','again'),'gem','ПОБЕДА')
-view(t,'Следующий этап — «'+names[stage]+'».',go('Дальше →','play'),stage===2?'key':'gem','ЭТАП 0'+stage+' ПРОЙДЕН')}
-function again(){runs=1;fails=saves=stage=0;start()}
-function lose(reason){clearInterval(timer);mode='wheel';fails++;view('Колесо судьбы','<span class="good">25% · повтор</span> &nbsp; <span class="bad">75% · сброс</span>','<aside><div id="dial"></div></aside>'+go('Крутить колесо','spin'),'box',reason)}
-function spin(){if(mode!=='wheel')return;mode='spin';$('.go').disabled=true;let angle=rand(360)+.5;$('#dial').style.transform='rotate('+(1800-angle)+'deg)';setTimeout(()=>{let ok=angle<90;if(ok)saves++;else{runs++;stage=0}mode='result';view(ok?'Ещё одна попытка':'Полный сброс',ok?'Этап «'+names[stage]+'» сохранён. Испытание обновлено.':'Прогресс потерян. Начинаем с первого этапа.',go(ok?'Повторить':'Вернуться к старту','play'),ok?'gem':'box',ok?'СПАСЕНИЕ · 25%':'СБРОС · 75%')},2550)}
-start()
+ const g=db.game
+ if(!g)return
+ if(g.mode==='math'){
+  if(Date.now()>=g.end)return lose('Время вышло')
+  if(i!==g.correct)return lose('Ошибка в примере')
+  if(++g.idx<3){question(g);save();return resume()}
+ }else if(g.mode==='pick'){
+  const n=rand(g.stage===1?3:2)
+  if(n!==i)return lose(g.stage===1?'Ключ был в коробке № '+(n+1):'Ключ не подошёл')
+  if(g.stage===2)return finish(true)
+ }else return
+ g.stage++;g.mode='next';save();resume()
+}
+function lose(reason){
+ const g=db.game
+ g.reason=reason;g.mode='wheel';save();resume()
+}
+function spin(){
+ const g=db.game
+ if(g?.mode!=='wheel')return
+ g.angle=rand(360)+.5;g.mode='spin';save()
+ $('.go').disabled=true
+ $('#dial').style.transform='rotate('+(1800-g.angle)+'deg)'
+ setTimeout(settle,2550)
+}
+function settle(){
+ const g=db.game
+ if(g?.mode!=='spin')return
+ if(g.angle>=90)return finish(false)
+ g.saves++;g.mode='saved';save();resume()
+}
+function finish(won){
+ const g=db.game
+ if(!g)return
+ const bet=g.type==='bet',delta=won?g.amount:bet?-g.amount:0
+ if(won)db.balance+=g.amount*(bet?2:1)
+ record(g,delta,won)
+ db.game=null;save();screen='result'
+ show(won?'Кейс открыт!':'Попытка завершена',(won?'Вкусняшки разблокированы!':'Колесо не спасло.')+'<br>Баланс · '+money(db.balance)+'<br>Спасения · '+g.saves,'<div class="stack">'+back()+'</div>',won?'gem':'box',kind(g)+' · '+(delta>0?'+':'')+money(delta))
+}
+function stats(limit=30){
+ screen='stats'
+ const rows=db.log,games=rows.filter(x=>x.type!=='spend'),wins=games.filter(x=>x.won)
+ const total=list=>list.reduce((n,x)=>n+x.delta,0)
+ const lost=-total(games.filter(x=>!x.won))
+ const spent=-total(rows.filter(x=>x.type==='spend'))
+ const top=games.reduce((n,x)=>x.type==='bet'?Math.max(n,x.amount):n,0)
+ const series=[0,...rows.map(x=>x.balance)],max=series.reduce((a,b)=>Math.max(a,b),1)
+ const points=series.map((v,i)=>[5+290*i/rows.length,88-80*v/max].join(',')).join(' ')
+ const chart=rows.length?'<small>Баланс после каждой операции</small><svg id="plot" viewBox="0 0 300 96"><polygon fill="#65edcd20" points="'+points+' 295,88 5,88"/><polyline fill="none" stroke="#65edcd" stroke-width="2" points="'+points+'"/></svg>':''
+ const line=(a,b)=>'<div class="entry">'+a+'<b>'+b+'</b></div>'
+ const rate=games.length?' · '+Math.round(wins.length/games.length*100)+'%':''
+ let body=chart+line('Победы',wins.length+' из '+games.length+rate)+line('Заработано',money(total(wins)))+line('Проиграно',money(lost))+line('Потрачено',money(spent))+line('Макс. ставка',money(top))+'<h2>История</h2>'
+ if(!rows.length)body+='<p>Здесь появятся игры и расходы.</p>'
+ for(const x of rows.slice(-limit).reverse()){
+  const title=x.type==='spend'?'Расход':kind(x)+(x.won?' · победа':' · проигрыш')
+  body+=line('<div>'+title+'<small>'+new Date(x.time).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+(x.type==='spend'?'':' · спасений '+x.saves)+'</small></div>','<span class="'+(x.delta>0?'good':'bad')+'">'+(x.delta>0?'+':'')+money(x.delta)+'</span><small>Итого '+money(x.balance)+'</small>')
+ }
+ if(rows.length>limit)body+=button('Ещё','stats('+(limit+30)+')')
+ show('Статистика','Баланс · '+money(db.balance),'<div class="stack">'+back()+body+back()+'</div>','gem','ЗА ВСЁ ВРЕМЯ')
+}
+try{
+ const raw=window.Pocket?Pocket.read():localStorage.getItem('polosa3')
+ db=raw?JSON.parse(raw):{balance:0,last:'',log:[],game:null}
+ resume()
+ setInterval(()=>{if(!locked&&screen==='home'&&day()!==shownDay)home()},1000)
+}catch(e){errorPage();console.error(e)}
 </script></html>

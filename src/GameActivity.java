@@ -26,6 +26,14 @@ public final class GameActivity extends Activity {
                 return true;
             }
         });
+        game.addJavascriptInterface(new Object() {
+            @JavascriptInterface public String read() {
+                return getPreferences(MODE_PRIVATE).getString("ledger", "");
+            }
+            @JavascriptInterface public boolean write(String json) {
+                return getPreferences(MODE_PRIVATE).edit().putString("ledger", json).commit();
+            }
+        }, "Pocket");
         game.setWebChromeClient(new WebChromeClient());
         setContentView(game);
         game.loadUrl("file:///android_asset/index.html");

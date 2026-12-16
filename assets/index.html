@@ -13,7 +13,7 @@ p{margin-bottom:12px}#hint{display:block;margin-top:14px;line-height:1.5}#balanc
 @media(max-height:700px){#scene canvas{height:95px}article{padding:15px}header{margin-bottom:10px}button{padding:12px}}
 </style>
 <main><header><strong><em>⚄</em> Полоса вероятностей</strong><button onclick="rules.showModal()">Правила</button></header><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
-<dialog id="rules"><h2>Как открыть кейс</h2>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка дня даётся раз в сутки по местному времени телефона. Победа приносит 100 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
+<dialog id="rules"><h2>Как открыть кейс</h2>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка дня даётся раз в сутки по местному времени телефона. Победа приносит 250 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
 <script>
 const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),rand=n=>Math.floor(Math.random()*n)
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
@@ -70,8 +70,8 @@ function home(){
  shownDay=day()
  screen='home'
  const used=db.last>=shownDay
- show('<span id="balance">'+money(db.balance)+'</span>',used?'Сегодня попытка использована':'Сегодня можно получить <em>100 ₽</em>',
- '<div class="stack">'+button(used?'Следующая попытка завтра':'Испытание дня · +100 ₽',"begin('daily')",true,used)+
+ show('<span id="balance">'+money(db.balance)+'</span>',used?'Сегодня попытка использована':'Сегодня можно получить <em>250 ₽</em>',
+ '<div class="stack">'+button(used?'Следующая попытка завтра':'Испытание дня · +250 ₽',"begin('daily')",true,used)+
  button('Всё или ничего',"amountForm('bet')",false,!db.balance)+
  '<div class="pair">'+button('Списать расход',"amountForm('spend')",false,!db.balance)+button('Статистика','stats()')+'</div></div>','key','НА ВКУСНЯШКИ')
 }
@@ -104,7 +104,7 @@ function confirmAmount(){
 function record(g,delta,won){
  db.log.push({time:Date.now(),type:g.type,amount:g.amount,saves:g.saves,delta,won,balance:db.balance})
 }
-function begin(type,n=100){
+function begin(type,n=250){
  if(db.game||locked)return
  if(type==='daily'){
   if(screen!=='home'||db.last>=day())return home()

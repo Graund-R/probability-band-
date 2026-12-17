@@ -3,6 +3,7 @@ package ru.graund.probabilityband;
 import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.*;
+import android.widget.FrameLayout;
 
 public final class GameActivity extends Activity {
     private WebView game;
@@ -11,7 +12,10 @@ public final class GameActivity extends Activity {
         super.onCreate(state);
         game = new WebView(this);
         game.setBackgroundColor(0xff100d20);
-        game.setOnApplyWindowInsetsListener((view, insets) -> {
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xff100d20);
+        frame.addView(game);
+        frame.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                 insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
@@ -33,9 +37,15 @@ public final class GameActivity extends Activity {
             @JavascriptInterface public boolean write(String json) {
                 return getPreferences(MODE_PRIVATE).edit().putString("ledger", json).commit();
             }
+            @JavascriptInterface public String readTest() {
+                return getSharedPreferences("practice", MODE_PRIVATE).getString("ledger", "");
+            }
+            @JavascriptInterface public boolean writeTest(String json) {
+                return getSharedPreferences("practice", MODE_PRIVATE).edit().putString("ledger", json).commit();
+            }
         }, "Pocket");
         game.setWebChromeClient(new WebChromeClient());
-        setContentView(game);
+        setContentView(frame);
         game.loadUrl("file:///android_asset/index.html");
     }
     @Override protected void onDestroy() {

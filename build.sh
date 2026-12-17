@@ -11,5 +11,5 @@ javac --release 8 -classpath "$jar" -d "$out/classes" src/*.java
 "$tools/d8" --min-api 26 --lib "$jar" --output "$out" "$out"/classes/ru/graund/probabilityband/*.class
 jar uf "$out/base.apk" -C "$out" classes.dex
 "$tools/zipalign" 4 "$out/base.apk" "$out/aligned.apk"
-"$tools/apksigner" sign --ks "$KEYSTORE" --ks-pass env:STOREPASS --out Polosa-0.6.apk "$out/aligned.apk"
-"$tools/apksigner" verify --verbose Polosa-0.6.apk
+"$tools/apksigner" sign --ks "$KEYSTORE" --ks-pass env:STOREPASS --out Polosa-0.7.apk "$out/aligned.apk"
+"$tools/apksigner" verify --verbose Polosa-0.7.apk

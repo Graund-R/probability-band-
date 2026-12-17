@@ -11,9 +11,21 @@ p{margin-bottom:12px}#hint{display:block;margin-top:14px;line-height:1.5}#balanc
 .entry small{display:block;font-size:12px;margin-top:5px}.entry b{text-align:right;white-space:nowrap}
 #plot{width:100%;height:auto;filter:none;margin:12px 0}dialog{max-height:85svh;overflow:auto}
 @media(max-height:700px){#scene canvas{height:95px}article{padding:15px}header{margin-bottom:10px}button{padding:12px}}
+
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main{flex:none;margin:auto;padding-block:16px}
+#modes{display:flex;gap:4px;padding:4px;background:#191129;border:1px solid #523d72;border-radius:12px;margin:0 0 14px}
+#modes button{flex:1;background:none;color:#cabce1;box-shadow:none;padding:11px 2px;font-size:15px;border:none}
+#modes button[aria-pressed=true]{color:#ffdc76;background:#493462}
+.test #modes button[aria-pressed=true]{color:#91ffdf;background:#184747}
+.test section{border-color:#52c9ae}.test article b,.test #balance{color:#86f8da}
+.test .go{background:#80edd0;border-color:#baffea;box-shadow:0 4px #367f75}
+#testbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#8ef7da;font:bold 14px monospace}
+#testbar button{font-size:14px;padding:9px 14px}
+@media(max-height:740px){main{padding-block:10px}#scene canvas{height:96px}header{margin-bottom:10px}article{padding:14px 12px 20px}footer{margin:12px 4px}}
 </style>
-<main><header><strong><em>⚄</em> Полоса вероятностей</strong><button onclick="rules.showModal()">Правила</button></header><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
-<dialog id="rules"><h2>Как открыть кейс</h2>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка дня даётся раз в сутки по местному времени телефона. Победа приносит 250 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
+<main><header><strong><em>⚄</em> Полоса вероятностей</strong><button onclick="rules.showModal()">Правила</button></header><div id="modes" hidden><button onclick="switchMode(false)">Основной</button><button onclick="switchMode(true)">Тест ∞</button></div><div id="testbar" hidden>ТЕСТОВЫЙ РЕЖИМ<button onclick="switchMode(false)">В основной</button></div><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
+<dialog id="rules"><h2>Как открыть кейс</h2><p>В «Тест ∞» можно играть без ограничений. Тестовые рубли, расходы и статистика хранятся отдельно. В основном режиме по-прежнему одна попытка в день.</p>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка дня даётся раз в сутки по местному времени телефона. Победа приносит 250 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
 <script>
 const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),rand=n=>Math.floor(Math.random()*n)
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
@@ -44,16 +56,38 @@ function errorPage(){
  clearInterval(timer)
  $('main').innerHTML='<h2>Не удалось сохранить или прочитать данные</h2><p>Освободи место и перезапусти приложение. Не очищай его данные.</p>'
 }
+let testMode=false,spinTimer
+function switchMode(test,initial=false){
+ if(!initial && (test===testMode || locked || (!testMode && db.game)))return
+ clearTimeout(spinTimer)
+ clearInterval(timer)
+ try{
+  const raw=window.Pocket?(test?Pocket.readTest():Pocket.read()):localStorage.getItem(test?'polosaTest':'polosa3')
+  const next=raw?JSON.parse(raw):{balance:0,last:'',log:[],game:null}
+  testMode=test
+  db=next
+  document.body.classList.toggle('test',test)
+  resume()
+  window.scrollTo(0,0)
+ }catch(e){errorPage();console.error(e)}
+}
+function replay(){
+ if(!testMode||screen!=='result'||db.game)return
+ home();begin('daily')
+}
 function save(){
  if(locked)throw Error('storage')
  try{
   const s=JSON.stringify(db)
-  if(window.Pocket){if(!Pocket.write(s))throw Error('write')}
-  else localStorage.setItem('polosa3',s)
+  if(window.Pocket){if(!(testMode?Pocket.writeTest(s):Pocket.write(s)))throw Error('write')}
+  else localStorage.setItem(testMode?'polosaTest':'polosa3',s)
  }catch(e){errorPage();throw e}
 }
 function show(title,msg,body,pic,tag){
  const g=db.game
+ $('#modes').hidden=screen!=='home'
+ $('#testbar').hidden=!testMode||screen==='home'
+ document.querySelectorAll('#modes button').forEach((el,i)=>el.setAttribute('aria-pressed',String(Boolean(i)===testMode)))
  $('nav').hidden=!g
  $('footer').hidden=!g
  $('#scene').hidden=screen==='stats'
@@ -62,18 +96,18 @@ function show(title,msg,body,pic,tag){
  $('article').innerHTML='<div id="panel"><b>'+tag+'</b><h1>'+title+'</h1><p>'+msg+'</p>'+body+'</div>'
  if(g)$('footer').innerHTML='<span>'+kind(g)+'</span><span>'+money(g.amount)+'</span><span>Спасения '+g.saves+'</span>'
 }
-const kind=g=>g.type==='daily'?'За день':g.type==='bet'?'Удвоение':'Расход'
+const kind=g=>g.type==='daily'?(testMode?'Тест':'За день'):g.type==='bet'?'Удвоение':'Расход'
 const button=(label,action,primary=false,off=false)=>'<button '+(off?'disabled':'')+' class="'+(primary?'go':'')+'" onclick="'+action+'">'+label+'</button>'
 const back=()=>button('На главную','home()')
 function home(){
  if(db.game)return resume()
  shownDay=day()
  screen='home'
- const used=db.last>=shownDay
- show('<span id="balance">'+money(db.balance)+'</span>',used?'Сегодня попытка использована':'Сегодня можно получить <em>250 ₽</em>',
- '<div class="stack">'+button(used?'Следующая попытка завтра':'Испытание дня · +250 ₽',"begin('daily')",true,used)+
+ const used=!testMode&&db.last>=shownDay
+ show('<span id="balance">'+money(db.balance)+'</span>',testMode?'Без лимита · своя история и баланс':used?'Сегодня попытка использована':'Сегодня можно получить <em>250 ₽</em>',
+ '<div class="stack">'+button(testMode?'Играть · +250 ₽':used?'Следующая попытка завтра':'Испытание дня · +250 ₽',"begin('daily')",true,used)+
  button('Всё или ничего',"amountForm('bet')",false,!db.balance)+
- '<div class="pair">'+button('Списать расход',"amountForm('spend')",false,!db.balance)+button('Статистика','stats()')+'</div></div>','key','НА ВКУСНЯШКИ')
+ '<div class="pair">'+button('Списать расход',"amountForm('spend')",false,!db.balance)+button('Статистика','stats()')+'</div></div>','key',testMode?'ТЕСТОВЫЙ БАЛАНС':'НА ВКУСНЯШКИ')
 }
 function amountForm(type){
  if(db.game||!db.balance)return
@@ -107,8 +141,8 @@ function record(g,delta,won){
 function begin(type,n=250){
  if(db.game||locked)return
  if(type==='daily'){
-  if(screen!=='home'||db.last>=day())return home()
-  db.last=day()
+  if(screen!=='home'||(!testMode&&db.last>=day()))return home()
+  if(!testMode)db.last=day()
  }else{
   if(screen!=='bet'||!Number.isSafeInteger(n)||n<1||n>db.balance)return
   db.balance-=n
@@ -187,7 +221,7 @@ function spin(){
  g.angle=rand(360)+.5;g.mode='spin';save()
  $('.go').disabled=true
  $('#dial').style.transform='rotate('+(1800-g.angle)+'deg)'
- setTimeout(settle,2550)
+ spinTimer=setTimeout(settle,2550)
 }
 function settle(){
  const g=db.game
@@ -202,7 +236,7 @@ function finish(won){
  if(won)db.balance+=g.amount*(bet?2:1)
  record(g,delta,won)
  db.game=null;save();screen='result'
- show(won?'Кейс открыт!':'Попытка завершена',(won?'Вкусняшки разблокированы!':'Колесо не спасло.')+'<br>Баланс · '+money(db.balance)+'<br>Спасения · '+g.saves,'<div class="stack">'+back()+'</div>',won?'gem':'box',kind(g)+' · '+(delta>0?'+':'')+money(delta))
+ show(won?'Кейс открыт!':'Попытка завершена',(won?(testMode?'Тест пройден!':'Вкусняшки разблокированы!'):'Колесо не спасло.')+'<br>Баланс · '+money(db.balance)+'<br>Спасения · '+g.saves,'<div class="stack">'+(testMode?button('Играть ещё','replay()',true):'')+back()+'</div>',won?'gem':'box',kind(g)+' · '+(delta>0?'+':'')+money(delta))
 }
 function stats(limit=30){
  screen='stats'
@@ -223,12 +257,10 @@ function stats(limit=30){
   body+=line('<div>'+title+'<small>'+new Date(x.time).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+(x.type==='spend'?'':' · спасений '+x.saves)+'</small></div>','<span class="'+(x.delta>0?'good':'bad')+'">'+(x.delta>0?'+':'')+money(x.delta)+'</span><small>Итого '+money(x.balance)+'</small>')
  }
  if(rows.length>limit)body+=button('Ещё','stats('+(limit+30)+')')
- show('Статистика','Баланс · '+money(db.balance),'<div class="stack">'+back()+body+back()+'</div>','gem','ЗА ВСЁ ВРЕМЯ')
+ show(testMode?'Статистика теста':'Статистика','Баланс · '+money(db.balance),'<div class="stack">'+back()+body+back()+'</div>','gem','ЗА ВСЁ ВРЕМЯ')
 }
 try{
- const raw=window.Pocket?Pocket.read():localStorage.getItem('polosa3')
- db=raw?JSON.parse(raw):{balance:0,last:'',log:[],game:null}
- resume()
+ switchMode(false,true)
  setInterval(()=>{if(!locked&&screen==='home'&&day()!==shownDay)home()},1000)
 }catch(e){errorPage();console.error(e)}
 </script></html>

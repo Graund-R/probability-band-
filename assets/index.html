@@ -60,9 +60,11 @@ header{gap:6px}header strong{font-size:clamp(14px,4.2vw,22px)}
 .still *{animation:none!important;transition:none!important}.still .star,.still .mist{display:none}
 .treasure .lift{animation-name:chestLid}
 @keyframes chestLid{to{transform:translate(-5%,-12%) rotate(-67deg)}}
+#resetLine{font-size:14px;display:block;margin-top:8px;color:#cfc1e4}
+#resetClock{font:bold 17px monospace;color:#ffdc76;white-space:nowrap}
 </style>
 <main><header><strong><em>⚄</em> Полоса вероятностей</strong><button id="note" aria-label="Звук и эффекты" onclick="panel.showModal()">♫</button><button onclick="rules.showModal()">Правила</button></header><div id="modes" hidden><button onclick="switchMode(false)">Основной</button><button onclick="switchMode(true)">Тест ∞</button></div><div id="testbar" hidden>ТЕСТОВЫЙ РЕЖИМ<button onclick="switchMode(false)">В основной</button></div><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
-<dialog id="rules"><h2>Как открыть кейс</h2><p>В «Тест ∞» можно играть без ограничений. Тестовые рубли, расходы и статистика хранятся отдельно. В основном режиме по-прежнему одна попытка в день.</p>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка дня даётся раз в сутки по местному времени телефона. Победа приносит 250 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
+<dialog id="rules"><h2>Как открыть кейс</h2><p>В «Тест ∞» можно играть без ограничений. Тестовые рубли, расходы и статистика хранятся отдельно. В основном режиме по-прежнему одна попытка в день.</p>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка обновляется в 00:00 по времени телефона. Учитывается дата начала игры, даже если закончишь после полуночи. Победа приносит 250 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
 <dialog id="sound"><h2>Звук и эффекты</h2>
 <label>Эффекты <output id="fxVal"></output><input type="range" id="fx" min="0" max="100"></label>
 <label>Музыка <output id="musicVal"></output><input type="range" id="music" min="0" max="100"></label>
@@ -302,13 +304,32 @@ function show(title,msg,body,pic,tag){
 const kind=g=>g.type==='daily'?(testMode?'Тест':'За день'):g.type==='bet'?'Удвоение':'Расход'
 const button=(label,action,primary=false,off=false)=>'<button '+(off?'disabled':'')+' class="'+(primary?'go':'')+'" onclick="'+action+'">'+label+'</button>'
 const back=()=>button('На главную','home()')
+function untilReset(now){
+ const next=new Date(now)
+ if(db.last>day()){
+  const [y,m,d]=db.last.split('-').map(Number)
+  next.setFullYear(y,m-1,d)
+ }
+ next.setHours(24,0,0,0)
+ const left=Math.max(0,Math.ceil((next-now)/1000))
+ return [Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+function refreshClock(){
+ if(locked||testMode||screen!=='home')return
+ if(day()!==shownDay)return home()
+ const clock=$('#resetClock'),value=untilReset(new Date())
+ if(clock&&clock.textContent!==value)clock.textContent=value
+}
 function home(){
  if(db.game)return resume()
  shownDay=day()
  screen='home'
  const used=!testMode&&db.last>=shownDay
- show('<span id="balance">'+money(db.balance)+'</span>',testMode?'Без лимита · своя история и баланс':used?'Сегодня попытка использована':'Сегодня можно получить <em>250 ₽</em>',
- '<div class="stack">'+button(testMode?'Играть · +250 ₽':used?'Следующая попытка завтра':'Испытание дня · +250 ₽',"begin('daily')",true,used)+
+ const line=testMode?'Без лимита · своя история и баланс':
+  (used?'Сегодня попытка использована':'Попытка доступна')+
+  '<span id="resetLine">До обновления · <span role="timer" aria-live="off" id="resetClock">'+untilReset(new Date())+'</span></span>'
+ show('<span id="balance">'+money(db.balance)+'</span>',line,
+ '<div class="stack">'+button(testMode?'Играть · +250 ₽':used?'Обновление в 00:00':'Испытание дня · +250 ₽',"begin('daily')",true,used)+
  button('Всё или ничего',"amountForm('bet')",false,!db.balance)+
  '<div class="pair">'+button('Списать расход',"amountForm('spend')",false,!db.balance)+button('Статистика','stats()')+'</div></div>','key',testMode?'ТЕСТОВЫЙ БАЛАНС':'НА ВКУСНЯШКИ')
 }
@@ -344,8 +365,9 @@ function record(g,delta,won){
 function begin(type,n=250){
  if(db.game||locked)return
  if(type==='daily'){
-  if(screen!=='home'||(!testMode&&db.last>=day()))return home()
-  if(!testMode)db.last=day()
+  const started=day()
+  if(screen!=='home'||(!testMode&&db.last>=started))return home()
+  if(!testMode)db.last=started
  }else{
   if(screen!=='bet'||!Number.isSafeInteger(n)||n<1||n>db.balance)return
   db.balance-=n
@@ -466,6 +488,9 @@ function stats(limit=30){
 }
 try{
  switchMode(false,true)
- setInterval(()=>{if(!locked&&screen==='home'&&day()!==shownDay)home()},1000)
+ setInterval(refreshClock,250)
+ document.addEventListener('visibilitychange',refreshClock)
+ window.addEventListener('focus',refreshClock)
+ window.addEventListener('pageshow',refreshClock)
 }catch(e){errorPage();console.error(e)}
 </script></html>

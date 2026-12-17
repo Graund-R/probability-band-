@@ -10,6 +10,7 @@ public final class GameActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         game = new WebView(this);
         game.setBackgroundColor(0xff100d20);
         FrameLayout frame = new FrameLayout(this);
@@ -31,6 +32,15 @@ public final class GameActivity extends Activity {
             }
         });
         game.addJavascriptInterface(new Object() {
+            @JavascriptInterface public String effects() {
+                return getPreferences(MODE_PRIVATE).getString("effects", "{}");
+            }
+            @JavascriptInterface public void setEffects(String json) {
+                getPreferences(MODE_PRIVATE).edit().putString("effects", json).apply();
+            }
+            @JavascriptInterface public void tap() {
+                game.post(() -> game.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY));
+            }
             @JavascriptInterface public String read() {
                 return getPreferences(MODE_PRIVATE).getString("ledger", "");
             }

@@ -23,9 +23,53 @@ main{flex:none;margin:auto;padding-block:16px}
 #testbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#8ef7da;font:bold 14px monospace}
 #testbar button{font-size:14px;padding:9px 14px}
 @media(max-height:740px){main{padding-block:10px}#scene canvas{height:96px}header{margin-bottom:10px}article{padding:14px 12px 20px}footer{margin:12px 4px}}
+#note{font-size:19px;line-height:16px;min-width:40px;margin-left:auto;color:#ffdb72}
+header{gap:6px}header strong{font-size:clamp(14px,4.2vw,22px)}
+@media(max-width:360px){header strong{font-size:14px}header button{padding:7px 5px}}
+#sound{width:min(390px,93%);padding:20px}
+#sound label{display:block;margin:14px 0;font-weight:bold}
+#sound input{accent-color:#7fe9ce;width:100%;padding:0;vertical-align:middle}
+#sound input[type=checkbox]{width:22px;height:22px;margin-right:10px}
+#sound output{float:right;color:#ffd565}#sound button{width:100%;margin:5px 0}
+#sound h2{margin:0}#audioStatus{font-size:14px;min-height:21px}
+#scene{overflow:hidden}.star,.mist,.spark{position:absolute;pointer-events:none}
+.star{width:3px;height:3px;background:#fff9d6;box-shadow:0 0 6px #fff6bd;animation:twinkle 3s ease-in-out infinite}
+.mist{height:3px;width:17%;background:#ffcfbb45;box-shadow:20px -4px #ffcfbb33;animation:drift linear infinite}
+.spark{position:fixed;z-index:9;width:6px;height:6px}
+@keyframes twinkle{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes drift{from{left:-25%}to{left:105%}}
+#dial{transition:none;position:relative}
+#dial:before{content:'';position:absolute;inset:1px;border-radius:50%;background:repeating-conic-gradient(#341b4655 0 1.5deg,transparent 1.5deg 30deg);mask:radial-gradient(transparent 53%,black 54%)}
+.row .chosen{opacity:1;position:relative;border-color:#ffe69a;box-shadow:0 0 18px #ffcb5555}
+.lift,.unlock{transform-box:fill-box;transform-origin:left bottom;animation:lidUp .45s ease-out forwards}
+@keyframes lidUp{to{transform:translateY(-42%) rotate(-18deg)}}
+.unlock{animation:openLock .28s .32s ease-out forwards}
+@keyframes openLock{to{transform:translateY(-58%) rotate(-9deg)}}
+.found,.turn{position:absolute;left:8%;top:10%;width:84%;animation:found .53s ease-out forwards}
+.found svg,.turn svg{height:45px!important;filter:drop-shadow(0 3px 4px #3c132e)}
+.empty{color:#ff95a6;font-size:34px;font-weight:bold}
+@keyframes found{from{opacity:0;transform:translateY(60%) scale(.3)}to{transform:translateY(-66%)}}
+.turn{top:29%;animation:turnKey .6s forwards}
+@keyframes turnKey{0%{opacity:0;transform:translateX(-40%)}45%{transform:rotate(0)}100%{transform:rotate(88deg)}}
+.miss{animation:shake .3s .32s both}
+@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+.treasure,.prize{position:absolute;display:grid;place-items:center;inset:36% 0 1%}
+.treasure svg,.prize svg{height:90%;width:auto;max-width:45%;position:absolute}
+.prize{inset:2% 0 49%;animation:rise .75s both;filter:drop-shadow(0 0 12px #fff279)}
+@keyframes rise{from{opacity:0;transform:translateY(95%) scale(.15)}to{opacity:1;transform:none}}
+.still *{animation:none!important;transition:none!important}.still .star,.still .mist{display:none}
+.treasure .lift{animation-name:chestLid}
+@keyframes chestLid{to{transform:translate(-5%,-12%) rotate(-67deg)}}
 </style>
-<main><header><strong><em>⚄</em> Полоса вероятностей</strong><button onclick="rules.showModal()">Правила</button></header><div id="modes" hidden><button onclick="switchMode(false)">Основной</button><button onclick="switchMode(true)">Тест ∞</button></div><div id="testbar" hidden>ТЕСТОВЫЙ РЕЖИМ<button onclick="switchMode(false)">В основной</button></div><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
+<main><header><strong><em>⚄</em> Полоса вероятностей</strong><button id="note" aria-label="Звук и эффекты" onclick="panel.showModal()">♫</button><button onclick="rules.showModal()">Правила</button></header><div id="modes" hidden><button onclick="switchMode(false)">Основной</button><button onclick="switchMode(true)">Тест ∞</button></div><div id="testbar" hidden>ТЕСТОВЫЙ РЕЖИМ<button onclick="switchMode(false)">В основной</button></div><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
 <dialog id="rules"><h2>Как открыть кейс</h2><p>В «Тест ∞» можно играть без ограничений. Тестовые рубли, расходы и статистика хранятся отдельно. В основном режиме по-прежнему одна попытка в день.</p>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка дня даётся раз в сутки по местному времени телефона. Победа приносит 250 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
+<dialog id="sound"><h2>Звук и эффекты</h2>
+<label>Эффекты <output id="fxVal"></output><input type="range" id="fx" min="0" max="100"></label>
+<label>Музыка <output id="musicVal"></output><input type="range" id="music" min="0" max="100"></label>
+<label><input type="checkbox" id="touch">Вибрация при выборе</label>
+<label><input type="checkbox" id="motion">Анимации и частицы</label>
+<button onclick="audition()">Проверить звук</button><p id="audioStatus">Во время игры таймер не останавливается.</p>
+<form method="dialog"><button class="go">Готово</button></form></dialog>
 <script>
 const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),rand=n=>Math.floor(Math.random()*n)
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
@@ -50,6 +94,156 @@ function day(){
  const d=new Date()
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
+const prefs={fx:70,music:22,touch:true,motion:true}
+try{Object.assign(prefs,JSON.parse(window.Pocket?Pocket.effects():localStorage.getItem('polosaFX')))}catch{}
+const panel=$('#sound')
+let ac,fxBus,musicBus,beat=0,nextBeat=0,spinFrame,warning
+function syncPrefs(){
+ document.body.classList.toggle('still',!prefs.motion)
+ $('#note').textContent=prefs.music||prefs.fx?'♫':'×'
+ if(fxBus)fxBus.gain.value=prefs.fx/100
+ if(musicBus)musicBus.gain.value=prefs.music/100
+ for(const key of ['fx','music'])$('#'+key+'Val').textContent=prefs[key]+'%'
+}
+for(const key of Object.keys(prefs)){
+ const input=$('#'+key),prop=input.type==='checkbox'?'checked':'value'
+ input[prop]=prefs[key]
+ input.oninput=()=>{
+  prefs[key]=prop==='checked'?input.checked:+input.value
+  syncPrefs()
+  if(key==='touch')pulse()
+  const data=JSON.stringify(prefs)
+  if(window.Pocket)Pocket.setEffects(data);else localStorage.setItem('polosaFX',data)
+ }
+}
+syncPrefs()
+function pulse(){
+ if(prefs.touch&&window.Pocket)Pocket.tap()
+}
+function unlock(){
+ try{
+  if(!ac){
+   ac=new (window.AudioContext||window.webkitAudioContext)()
+   fxBus=ac.createGain();musicBus=ac.createGain()
+   fxBus.connect(ac.destination);musicBus.connect(ac.destination);syncPrefs()
+  }
+  if(ac.state==='suspended')ac.resume().catch(()=>{})
+ }catch{}
+}
+function note(freq,dur,vol=.14,delay=0,wave='sine',end=freq,bus=fxBus){
+ if(!ac||!bus||document.hidden)return
+ const osc=ac.createOscillator(),gain=ac.createGain(),t=ac.currentTime+delay
+ osc.type=wave;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(end,t+dur)
+ gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(vol,t+Math.min(.01,dur/4))
+ gain.gain.exponentialRampToValueAtTime(.0001,t+dur)
+ osc.connect(gain);gain.connect(bus);osc.start(t);osc.stop(t+dur+.02)
+}
+function chime(notes,step=.095,delay=0){
+ notes.forEach((f,i)=>{note(f,.45,.21,delay+i*step);note(f*2,.18,.045,delay+i*step,'triangle')})
+}
+function audition(){
+ unlock();pulse();chime([523,659,784,1047])
+ $('#audioStatus').textContent=!prefs.fx?'Эффекты выключены. Прибавь громкость.':'Если тихо, проверь громкость мультимедиа.'
+}
+document.addEventListener('pointerdown',unlock,true)
+document.addEventListener('click',e=>{
+ unlock()
+ if(e.target.closest('button'))note(740,.055,.11,0,'triangle',360)
+},true)
+document.addEventListener('visibilitychange',()=>{
+ if(!ac)return
+ if(document.hidden)ac.suspend().catch(()=>{})
+ else unlock()
+})
+const chords=[[50,57,65,69,76],[46,53,62,69,74],[53,60,65,69,72],[48,55,64,67,74]]
+setInterval(()=>{
+ if(!ac||ac.state!=='running'||document.hidden||!prefs.music)return
+ if(nextBeat<ac.currentTime)nextBeat=ac.currentTime+.02
+ while(nextBeat<ac.currentTime+.14){
+  const chord=chords[Math.floor(beat/16)%4],wait=nextBeat-ac.currentTime
+  const hz=n=>440*2**((n-69)/12)
+  if(beat%8===0)for(const n of chord.slice(0,3))note(hz(n),2.6,.095,wait,'sine',hz(n),musicBus)
+  const n=chord[[2,3,4,3,1,2,4,3,2,1,3,4,3,2,1,3][beat%16]]
+  if(beat%4!==3)note(hz(n),.78,.11,wait,'triangle',hz(n),musicBus)
+  nextBeat+=.32;beat++
+ }
+},85)
+function sparks(el,count=24){
+ if(!prefs.motion||!el)return
+ const r=el.getBoundingClientRect()
+ for(let i=0;i<count;i++){
+  const p=document.createElement('i'),a=i*2.4,d=40+i*47%108
+  p.className='spark';p.style.left=r.left+r.width/2+'px';p.style.top=r.top+r.height/2+'px'
+  p.style.background=['#fff6ca','#ffd158','#70f9d1','#ed94ff'][i%4]
+  document.body.append(p)
+  p.animate([{transform:'scale(.4)'},{transform:'translate('+Math.sin(a)*d+'px,'+(Math.cos(a)*d-48)+'px) rotate(110deg)',opacity:1,offset:.55},{transform:'translate('+Math.sin(a)*d*1.35+'px,'+(Math.cos(a)*d+65)+'px) rotate(270deg)',opacity:0}],{duration:710+i%7*68,easing:'ease-out'}).onfinish=()=>p.remove()
+ }
+}
+for(let i=0;i<30;i++){
+ const dot=document.createElement('i')
+ dot.className=i<26?'star':'mist'
+ dot.style.cssText='left:'+((i*37)%99)+'%;top:'+(i<26?i*17%55:30+i%4*10)+'%;animation-delay:-'+i*1.7+'s;animation-duration:'+(i<26?2+i%4:17+i%4*4)+'s'
+ $('#scene').insertBefore(dot,$('#floating'))
+}
+function splitSprite(svg,cut){
+ const lid=document.createElementNS(svg.namespaceURI,'g')
+ for(const cell of [...svg.children])if(+cell.getAttribute('y')<cut)lid.append(cell)
+ svg.append(lid);svg.style.overflow='visible'
+ return lid
+}
+function reveal(g){
+ const cards=[...document.querySelectorAll('.row button')],card=cards[g.choice],ok=g.choice===g.target
+ cards.forEach(b=>{b.disabled=true;if(b!==card)b.style.opacity='.38'})
+ card.classList.add('chosen')
+ const lid=splitSprite(card.querySelector('svg'),g.stage===1?6:5)
+ pulse()
+ if(g.stage===1){
+  note(250,.19,.3,0,'triangle',70);note(450,.26,.12,.08,'triangle',820)
+  lid.classList.add('lift')
+  if(ok){
+   card.insertAdjacentHTML('beforeend','<span class="found">'+icon('key')+'</span>')
+   chime([659,988],.1,.24);sparks(card,12)
+  }else card.insertAdjacentHTML('beforeend','<span class="found empty">×</span>')
+ }else{
+  card.insertAdjacentHTML('beforeend','<span class="turn">'+icon('key')+'</span>')
+  note(960,.07,.18,0,'triangle',240);note(530,.12,.24,.31,'triangle',92)
+  if(ok)lid.classList.add('unlock')
+ }
+ if(!ok){card.classList.add('miss');note(330,.32,.18,.32,'triangle',146)}
+ spinTimer=setTimeout(resolvePick,prefs.motion?850:240)
+}
+function resolvePick(){
+ const g=db.game
+ if(g?.mode!=='reveal')return
+ if(g.target!==g.choice)return lose(g.stage===1?'Ключ был в коробке № '+(g.target+1):'Ключ не подошёл')
+ if(g.stage===2)return finish(true)
+ g.stage=2;g.mode='next';save();resume()
+}
+function wheel(g){
+ const dial=$('#dial'),start=performance.now(),total=1800-g.angle
+ let last=0
+ function frame(t){
+  if(g!==db.game||g.mode!=='spin')return
+  const f=Math.min(1,Math.max(0,(t-start)/2400)),angle=total*(1-(1-f)**3)
+  dial.style.transform='rotate('+angle+'deg)'
+  const tick=Math.floor(angle/30)
+  if(tick!==last){last=tick;note(1260,.045,.12,0,'triangle',440)}
+  if(f<1)spinFrame=requestAnimationFrame(frame)
+ }
+ if(prefs.motion)spinFrame=requestAnimationFrame(frame)
+ else dial.style.transform='rotate('+total+'deg)'
+ spinTimer=setTimeout(settle,prefs.motion?2620:400)
+}
+function victory(){
+ const host=$('#floating')
+ pulse();note(196,.36,.25,0,'triangle',392)
+ chime([523,659,784,1047,1319],.102,.15)
+ if(!prefs.motion)return
+ host.innerHTML='<span class="treasure">'+icon('box')+'</span><span class="prize">'+icon('gem')+'</span>'
+ splitSprite(host.querySelector('svg'),6).classList.add('lift')
+ sparks(host,42)
+}
+
 let db,timer,screen,shownDay,locked=false
 function errorPage(){
  locked=true
@@ -59,7 +253,7 @@ function errorPage(){
 let testMode=false,spinTimer
 function switchMode(test,initial=false){
  if(!initial && (test===testMode || locked || (!testMode && db.game)))return
- clearTimeout(spinTimer)
+ cancelAnimationFrame(spinFrame);clearTimeout(spinTimer)
  clearInterval(timer)
  try{
   const raw=window.Pocket?(test?Pocket.readTest():Pocket.read()):localStorage.getItem(test?'polosaTest':'polosa3')
@@ -94,6 +288,15 @@ function show(title,msg,body,pic,tag){
  $('nav').innerHTML=names.map((n,i)=>'<span class="'+(g?.stage===i?'now':g?.stage>i?'done':'')+'">0'+(i+1)+' '+n+'</span>').join('')
  $('#floating').innerHTML=icon(pic)
  $('article').innerHTML='<div id="panel"><b>'+tag+'</b><h1>'+title+'</h1><p>'+msg+'</p>'+body+'</div>'
+ if($('#balance')&&prefs.motion&&db.balance){
+  const balance=$('#balance'),total=db.balance,start=performance.now()
+  requestAnimationFrame(function count(t){
+   if(!balance.isConnected)return
+   const f=Math.max(0,Math.min(1,(t-start)/380))
+   balance.textContent=money(Math.round(total*(1-(1-f)**3)))
+   if(f<1)requestAnimationFrame(count)
+  })
+ }
  if(g)$('footer').innerHTML='<span>'+kind(g)+'</span><span>'+money(g.amount)+'</span><span>Спасения '+g.saves+'</span>'
 }
 const kind=g=>g.type==='daily'?(testMode?'Тест':'За день'):g.type==='bet'?'Удвоение':'Расход'
@@ -131,7 +334,7 @@ function confirmAmount(){
  const n=preview()
  if(!n)return
  if(screen==='bet')return begin('bet',n)
- db.balance-=n
+ chime([880,659],.07);db.balance-=n
  record({type:'spend',amount:n},-n)
  save();home()
 }
@@ -162,13 +365,14 @@ function question(g){
 function math(){
  const g=db.game
  if(!g||g.mode!=='ready')return
- g.mode='math';g.idx=0;g.end=Date.now()+15000;question(g);save();resume()
+ warning=0;note(440,.18);g.mode='math';g.idx=0;g.end=Date.now()+15000;question(g);save();resume()
 }
 function tick(){
  const g=db.game
  if(g?.mode!=='math')return
  let t=g.end-Date.now()
  if(t<=0)return lose('Время вышло')
+ if(t<=3000&&warning!==Math.ceil(t/1000)){warning=Math.ceil(t/1000);note(660,.1,.13)}
  $('#time').textContent=(t/1000).toFixed(1)+' с'
  $('#bar div').style.cssText='width:'+Math.min(100,t/150)+'%;background:'+(t<4000?'#ff6687':'#65edcd')
 }
@@ -186,6 +390,7 @@ function resume(){
  }
  if(g.mode==='wheel')return show('Колесо судьбы','<span class="good">25% · повтор</span> &nbsp; <span class="bad">75% · конец игры</span>','<aside><div id="dial"></div></aside>'+button('Крутить колесо','spin()',true),'box',g.reason)
  if(g.mode==='spin')return settle()
+ if(g.mode==='reveal')return resolvePick()
  if(g.mode==='saved')return show('Ещё одна попытка','Этап «'+names[g.stage]+'» сохранён. Задание обновлено.',button('Повторить','advance()',true),'gem','СПАСЕНИЕ · 25%')
  if(g.mode==='next')return show(g.stage===1?'Все три ответа верны':'Ключ найден','Дальше — «'+names[g.stage]+'».',button('Дальше →','advance()',true),g.stage===1?'gem':'key','ЭТАП ПРОЙДЕН')
  if(g.stage===1)return show('Где ключ?','Открой одну из трёх коробок.',choices([1,2,3].map(n=>icon('box')+'№ '+n)),'box',tag)
@@ -203,31 +408,30 @@ function pick(i){
  if(g.mode==='math'){
   if(Date.now()>=g.end)return lose('Время вышло')
   if(i!==g.correct)return lose('Ошибка в примере')
+  chime([523,659,784].slice(g.idx,g.idx+1));if(prefs.motion)$('#floating').animate([{scale:1.16},{scale:1}],220)
   if(++g.idx<3){question(g);save();return resume()}
  }else if(g.mode==='pick'){
-  const n=rand(g.stage===1?3:2)
-  if(n!==i)return lose(g.stage===1?'Ключ был в коробке № '+(n+1):'Ключ не подошёл')
-  if(g.stage===2)return finish(true)
+  g.target=rand(g.stage===1?3:2);g.choice=i;g.mode='reveal';save()
+  return reveal(g)
  }else return
  g.stage++;g.mode='next';save();resume()
 }
 function lose(reason){
  const g=db.game
- g.reason=reason;g.mode='wheel';save();resume()
+ note(247,.3,.16,0,'triangle',123);g.reason=reason;g.mode='wheel';save();resume()
 }
 function spin(){
  const g=db.game
  if(g?.mode!=='wheel')return
  g.angle=rand(360)+.5;g.mode='spin';save()
  $('.go').disabled=true
- $('#dial').style.transform='rotate('+(1800-g.angle)+'deg)'
- spinTimer=setTimeout(settle,2550)
+ wheel(g)
 }
 function settle(){
  const g=db.game
  if(g?.mode!=='spin')return
  if(g.angle>=90)return finish(false)
- g.saves++;g.mode='saved';save();resume()
+ chime([494,740,988]);pulse();g.saves++;g.mode='saved';save();resume()
 }
 function finish(won){
  const g=db.game
@@ -237,6 +441,7 @@ function finish(won){
  record(g,delta,won)
  db.game=null;save();screen='result'
  show(won?'Кейс открыт!':'Попытка завершена',(won?(testMode?'Тест пройден!':'Вкусняшки разблокированы!'):'Колесо не спасло.')+'<br>Баланс · '+money(db.balance)+'<br>Спасения · '+g.saves,'<div class="stack">'+(testMode?button('Играть ещё','replay()',true):'')+back()+'</div>',won?'gem':'box',kind(g)+' · '+(delta>0?'+':'')+money(delta))
+ if(won)victory();else note(294,.6,.18,0,'triangle',110)
 }
 function stats(limit=30){
  screen='stats'

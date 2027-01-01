@@ -53,6 +53,18 @@ public final class GameActivity extends Activity {
             @JavascriptInterface public boolean writeTest(String json) {
                 return getSharedPreferences("practice", MODE_PRIVATE).edit().putString("ledger", json).commit();
             }
+            @JavascriptInterface public String readGreen() {
+                return getSharedPreferences("green", MODE_PRIVATE).getString("ledger", "");
+            }
+            @JavascriptInterface public boolean writeGreen(String json) {
+                return getSharedPreferences("green", MODE_PRIVATE).edit().putString("ledger", json).commit();
+            }
+            @JavascriptInterface public String readGreenTest() {
+                return getSharedPreferences("green_practice", MODE_PRIVATE).getString("ledger", "");
+            }
+            @JavascriptInterface public boolean writeGreenTest(String json) {
+                return getSharedPreferences("green_practice", MODE_PRIVATE).edit().putString("ledger", json).commit();
+            }
         }, "Pocket");
         game.setWebChromeClient(new WebChromeClient());
         setContentView(frame);

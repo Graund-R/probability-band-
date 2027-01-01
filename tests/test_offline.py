@@ -84,6 +84,7 @@ def main():
   # Original ledger strings remain bit-identical after all green game operations.
   assert page.evaluate("localStorage.getItem('polosa3')")==main_before
   assert page.evaluate("localStorage.getItem('polosaTest')")==test_before
+  assert page.evaluate('bundle.states.classic.balance')==250 and page.evaluate('bundle.states.classicTest.balance')==123
   btn(page,'Тест ∞').click();assert btn(page,'Играть · +1 шт.').is_enabled()
   for _ in range(2):
    btn(page,'Играть · +1 шт.').click();answer_math(page);pick(page,0);btn(page,'Дальше →').click();pick(page,0);btn(page,'На главную').click()
@@ -110,9 +111,9 @@ def main():
   context.close()
   # Simulate the documented Android Pocket bridge; confirm four distinct write keys.
   ctx=browser.new_context(viewport={'width':360,'height':740},offline=True)
-  ctx.add_init_script('''window.Pocket={effects:()=>'{"fx":0,"music":0,"motion":false,"touch":false}',setEffects:()=>{},tap:()=>{}};for(const [read,write,key] of [['read','write','classic'],['readTest','writeTest','classicTest'],['readGreen','writeGreen','green'],['readGreenTest','writeGreenTest','greenTest']]){Pocket[read]=()=>localStorage.getItem(key)||'';Pocket[write]=(v)=>{localStorage.setItem(key,v);return true}}''')
+  ctx.add_init_script('''window.Pocket={readBundle:()=>localStorage.getItem('nativeCheckpoint')||'',writeBundle:(v)=>{localStorage.setItem('nativeCheckpoint',v);return true},backupStatus:()=>JSON.stringify({folder:'',access:false,auto:false}),effects:()=>'{"fx":0,"music":0,"motion":false,"touch":false}',setEffects:()=>{},tap:()=>{}};for(const [read,write,key] of [['read','write','classic'],['readTest','writeTest','classicTest'],['readGreen','writeGreen','green'],['readGreenTest','writeGreenTest','greenTest']]){Pocket[read]=()=>localStorage.getItem(key)||'';Pocket[write]=(v)=>{localStorage.setItem(key,v);return true}}''')
   pg=ctx.new_page();pg.goto(URL);assert_layout(pg)
-  green(pg,True);btn(pg,'Играть · +1 шт.').click();assert pg.evaluate("JSON.parse(localStorage.getItem('greenTest')).game.amount")==1;btn(pg,'В основной').click();btn(pg,'Испытание дня · +1 шт.').click();assert pg.evaluate("JSON.parse(localStorage.getItem('green')).game.amount")==1
+  green(pg,True);btn(pg,'Играть · +1 шт.').click();assert pg.evaluate("JSON.parse(localStorage.getItem('nativeCheckpoint')).states.greenTest.game.amount")==1;btn(pg,'В основной').click();btn(pg,'Испытание дня · +1 шт.').click();assert pg.evaluate("JSON.parse(localStorage.getItem('nativeCheckpoint')).states.green.game.amount")==1
   assert pg.evaluate("localStorage.getItem('classic')") is None and pg.evaluate("localStorage.getItem('classicTest')") is None
   print('PASS: offline mobile UI, all ledgers, day reset, saved outcomes, fractional odds, classic regression, simulated Pocket bridge.')
   browser.close()

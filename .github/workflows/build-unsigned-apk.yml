@@ -1,8 +1,8 @@
-name: Polosa 0.8 unsigned APK
+name: Polosa 0.9 unsigned APK
 on:
   push:
     branches:
-      - green-game-0.8
+      - backup-polosa-0.9
   pull_request:
     branches:
       - main
@@ -27,19 +27,21 @@ jobs:
       - name: Verify package, assets and bytecode
         run: |
           set -e
-          apk=Polosa-0.8-unsigned.apk
+          apk=Polosa-0.9-unsigned.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | tee /tmp/polosa-badging.txt
-          grep -F "package: name='ru.graund.probabilityband' versionCode='8' versionName='0.8'" /tmp/polosa-badging.txt
+          grep -F "package: name='ru.graund.probabilityband' versionCode='9' versionName='0.9'" /tmp/polosa-badging.txt
           unzip -t "$apk"
           unzip -p "$apk" assets/index.html | cmp - assets/index.html
           unzip -p "$apk" classes.dex > /tmp/polosa-classes.dex
           grep -aFq readGreenTest /tmp/polosa-classes.dex
           grep -aFq writeGreen /tmp/polosa-classes.dex
+          grep -aFq writeBundle /tmp/polosa-classes.dex
+          grep -aFq android.intent.action.OPEN_DOCUMENT_TREE /tmp/polosa-classes.dex
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 "$apk"
           sha256sum "$apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: Polosa-0.8-unsigned
-          path: Polosa-0.8-unsigned.apk
+          name: Polosa-0.9-unsigned
+          path: Polosa-0.9-unsigned.apk
           if-no-files-found: error
           retention-days: 7

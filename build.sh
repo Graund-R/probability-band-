@@ -12,10 +12,10 @@ javac --release 8 -classpath "$jar" -d "$out/classes" src/*.java
 jar uf "$out/base.apk" -C "$out" classes.dex
 "$tools/zipalign" 4 "$out/base.apk" "$out/aligned.apk"
 if [[ "${UNSIGNED:-0}" == 1 ]]; then
-  cp "$out/aligned.apk" Polosa-0.8-unsigned.apk
-  "$tools/zipalign" -c 4 Polosa-0.8-unsigned.apk
-  "$tools/aapt2" dump badging Polosa-0.8-unsigned.apk | head -n 2
+  cp "$out/aligned.apk" Polosa-0.9-unsigned.apk
+  "$tools/zipalign" -c 4 Polosa-0.9-unsigned.apk
+  "$tools/aapt2" dump badging Polosa-0.9-unsigned.apk | head -n 2
   exit 0
 fi
-"$tools/apksigner" sign --ks "$KEYSTORE" --ks-pass env:STOREPASS --out Polosa-0.8.apk "$out/aligned.apk"
-"$tools/apksigner" verify --verbose Polosa-0.8.apk
+"$tools/apksigner" sign --ks "$KEYSTORE" --ks-pass env:STOREPASS --out Polosa-0.9.apk "$out/aligned.apk"
+"$tools/apksigner" verify --verbose Polosa-0.9.apk

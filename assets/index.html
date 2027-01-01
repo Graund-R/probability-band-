@@ -79,8 +79,9 @@ header{gap:6px}header strong{font-size:clamp(14px,4.2vw,22px)}
 .green dialog{background:#173421;border-color:#639e6d}.green input{background:#0e2116;border-color:#639e6d}
 .green .entry{border-color:#3e6748}.green #dial{border-color:#d5ffba;box-shadow:0 0 0 5px #355d3d}
 .green #dial:after{background:#1b3c23;border-color:#d5ffba}.green #testbar{color:#c4ff97}
+#backupButton{font-size:13px;padding:8px 10px;width:100%;margin-bottom:8px;text-align:left}#backupIndicator{float:right;font-weight:normal;font-size:12px}#backupDialog{width:min(440px,94%);text-align:left}#backupDialog button{width:100%;font-size:15px;margin-top:8px;padding:11px 8px}#backupDialog p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}#backupDialog label{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px}#backupDialog label input{width:20px;height:20px;accent-color:#65edcd}#backupConfirm{border:1px solid currentColor;padding:10px;border-radius:9px;margin-top:10px}#backupAlert{display:block;font:12px Arial;overflow-wrap:anywhere;margin-bottom:8px;color:#ffd565}#backupConfirm p{margin:0}#backupNativeOptions{border-top:1px solid currentColor;margin-top:12px;padding-top:8px}#backupMessage{font-weight:bold}#saveError{text-align:center}.green #backupAlert{color:#c4ff97}
 </style>
-<main><header><strong><em>⚄</em> Полоса вероятностей</strong><button id="note" aria-label="Звук и эффекты" onclick="panel.showModal()">♫</button><button onclick="rules.showModal()">Правила</button></header><div id="editions" hidden role="group" aria-label="Игра"><button onclick="switchEdition(false)">Обычная</button><button onclick="switchEdition(true)">Зелёная</button></div><div id="modes" hidden role="group" aria-label="Режим"><button onclick="switchMode(false)">Основной</button><button onclick="switchMode(true)">Тест ∞</button></div><div id="testbar" hidden>ТЕСТОВЫЙ РЕЖИМ<button onclick="switchMode(false)">В основной</button></div><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></main>
+<main><button id="backupButton" onclick="openBackup()">Сохранения <span id="backupIndicator">Внешние копии не настроены</span></button><small id="backupAlert" aria-live="polite"></small><div id="saveError" hidden><h2>Не удалось сохранить или прочитать данные</h2><p>Освободи место и перезапусти приложение или восстанови проверенную копию через «Сохранения». Не очищай данные.</p></div><div id="gameUi"><header><strong><em>⚄</em> Полоса вероятностей</strong><button id="note" aria-label="Звук и эффекты" onclick="panel.showModal()">♫</button><button onclick="rules.showModal()">Правила</button></header><div id="editions" hidden role="group" aria-label="Игра"><button onclick="switchEdition(false)">Обычная</button><button onclick="switchEdition(true)">Зелёная</button></div><div id="modes" hidden role="group" aria-label="Режим"><button onclick="switchMode(false)">Основной</button><button onclick="switchMode(true)">Тест ∞</button></div><div id="testbar" hidden>ТЕСТОВЫЙ РЕЖИМ<button onclick="switchMode(false)">В основной</button></div><nav></nav><section><div id="scene"><canvas width="360" height="106"></canvas><div id="floating"></div></div><article aria-live="polite"></article></section><footer></footer></div></main>
 <dialog id="rules"><h2>Как открыть кейс</h2><p>В «Тест ∞» можно играть без ограничений. Тестовые рубли, расходы и статистика хранятся отдельно. В основном режиме по-прежнему одна попытка в день.</p>① Реши три примера за 15 секунд.<br>② Найди ключ в одной из трёх коробок.<br>③ Выбери правильный замок.<p>После ошибки крути колесо. Зелёный сектор (25%) даёт новую попытку на том же этапе. Розовый (75%) завершает попытку. Все случайные исходы разыгрываются заново. Число спасений не ограничено.</p><p>Попытка обновляется в 00:00 по времени телефона. Учитывается дата начала игры, даже если закончишь после полуночи. Победа приносит 250 ₽. Пропущенные попытки не копятся. Баланс переносится на следующий день.</p><p>В «Всё или ничего» ставка списывается сразу. Победа возвращает двойную ставку. При поражении теряется только ставка. Играть можно, пока хватает баланса. Даже при идеальном счёте шанс победы около 22,86%.</p><p>Закрытие игры не останавливает таймер. Данные хранятся на телефоне. Суммы служат для учёта личного бюджета.</p><form method="dialog"><button class="go">Понятно</button></form></dialog>
 <dialog id="sound"><h2>Звук и эффекты</h2>
 <label>Эффекты <output id="fxVal"></output><input type="range" id="fx" min="0" max="100"></label>
@@ -89,6 +90,7 @@ header{gap:6px}header strong{font-size:clamp(14px,4.2vw,22px)}
 <label><input type="checkbox" id="motion">Анимации и частицы</label>
 <button onclick="audition()">Проверить звук</button><p id="audioStatus">Во время игры таймер не останавливается.</p>
 <form method="dialog"><button class="go">Готово</button></form></dialog>
+<dialog id="backupDialog"><h2>Сохранения</h2><p>Внутреннее автосохранение работает постоянно, но удаление приложения его стирает. Внешний JSON переносится в новый экземпляр. Таймер партии не останавливается.</p><p id="backupFolderStatus"></p><p id="backupLast"></p><button id="exportBackup" onclick="exportBackup()">Сохранить полный JSON…</button><button onclick="importBackup()">Восстановить из JSON…</button><input id="backupInput" type="file" accept=".json,application/json,text/plain" hidden onchange="readBrowserBackup(this)"><div id="backupNativeOptions" hidden><button onclick="Pocket.chooseBackupFolder()">Выбрать внешнюю папку…</button><button id="copyBackup" onclick="Pocket.copyBackupNow()">Записать копию сейчас</button><label><input id="backupAuto" type="checkbox" onchange="Pocket.setAutoBackup(this.checked)">Автоматические внешние копии</label><p>До 10 последних автоматически созданных файлов этой установки, если провайдер разрешает удаление. Ручные и чужие файлы не удаляются.</p></div><p id="backupMessage" aria-live="polite"></p><div id="backupConfirm" hidden><p id="backupReview"></p><button class="go" onclick="confirmImport()">Заменить сохранения</button><button onclick="cancelImport()">Отмена</button></div><form method="dialog"><button onclick="pendingImport=null;document.getElementById('backupConfirm').hidden=true">Закрыть</button></form></dialog>
 <script>
 const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),rand=n=>Math.floor(Math.random()*n)
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
@@ -135,8 +137,158 @@ function day(){
  const d=new Date()
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
-const prefs={fx:70,music:22,touch:true,motion:true}
-try{Object.assign(prefs,JSON.parse(window.Pocket?Pocket.effects():localStorage.getItem('polosaFX')))}catch{}
+const BACKUP_FORMAT='polosa-backup',BACKUP_VERSION=1,BACKUP_KEY='polosaCheckpointV1',MAX_BACKUP=8*1024*1024
+const modesInfo={classic:['polosa3','read','Обычная · основной'],classicTest:['polosaTest','readTest','Обычная · тест'],green:['polosaGreen','readGreen','Зелёная · основной'],greenTest:['polosaGreenTest','readGreenTest','Зелёная · тест']}
+const effectDefaults={fx:70,music:22,touch:true,motion:true}
+const emptyLedger=()=>({balance:0,last:'',log:[],game:null})
+const copyJson=x=>JSON.parse(JSON.stringify(x)), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
+function assertBackup(ok,where){if(!ok)throw Error('Неверные данные: '+where)}
+const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max
+function plain(x,max=150){return typeof x==='string'&&x.length<=max&&!/[<>\u0000-\u001f]/.test(x)}
+function cleanEffects(x,legacy=false){
+ assertBackup(isObject(x),'настройки')
+ const result={}
+ for(const [key,d] of Object.entries(effectDefaults)){
+  const val=legacy&&!own(x,key)?d:x[key]
+  assertBackup(typeof d==='boolean'?typeof val==='boolean':int(val,0,100),'настройки '+key)
+  result[key]=val
+ }
+ return result
+}
+function validDay(s){if(s==='')return true;if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s}
+function cleanLedger(x,key){
+ assertBackup(isObject(x)&&int(x.balance)&&validDay(x.last)&&Array.isArray(x.log),'счёт '+key)
+ const log=x.log.map((r,i)=>{
+  assertBackup(isObject(r)&&['daily','bet','spend'].includes(r.type)&&int(r.time,0,8640000000000000)&&int(r.amount,1)&&Number.isSafeInteger(r.delta)&&int(r.balance),'история '+key+' #'+(i+1))
+  const out={time:r.time,type:r.type,amount:r.amount,delta:r.delta,balance:r.balance}
+  if(r.type==='spend')assertBackup(r.delta===-r.amount,'расход '+key)
+  else{
+   assertBackup(typeof r.won==='boolean'&&int(r.saves)&&r.delta===(r.won?r.amount:r.type==='bet'?-r.amount:0),'исход '+key)
+   out.saves=r.saves;out.won=r.won
+  }return out
+ })
+ let game=null
+ if(x.game!==null){
+  const g=x.game,green=key.startsWith('green')
+  assertBackup(isObject(g)&&['daily','bet'].includes(g.type)&&int(g.amount,1)&&int(g.stage,0,2)&&int(g.saves)&&['ready','math','next','pick','reveal','wheel','spin','saved'].includes(g.mode),'партия '+key)
+  assertBackup(g.type!=='daily'||g.amount===(green?1:250),'дневная награда '+key)
+  assertBackup(!['ready','math'].includes(g.mode)||g.stage===0,'этап примеров '+key)
+  assertBackup(!['next','pick','reveal'].includes(g.mode)||g.stage>0,'этап выбора '+key)
+  game={type:g.type,amount:g.amount,stage:g.stage,saves:g.saves,mode:g.mode}
+  // Retain saved fields used at the current stage and harmless metadata from previous stages.
+  if(own(g,'idx')){assertBackup(int(g.idx,0,3),'номер примера');game.idx=g.idx}
+  if(own(g,'end')){assertBackup(int(g.end,0,8640000000000000),'таймер');game.end=g.end}
+  if(own(g,'options')){assertBackup(Array.isArray(g.options)&&g.options.length===4&&g.options.every(n=>int(n)),'ответы');game.options=g.options.slice()}
+  if(own(g,'correct')){assertBackup(int(g.correct,0,3),'ответ');game.correct=g.correct}
+  if(own(g,'text')){assertBackup(typeof g.text==='string'&&/^\d{1,3} [ +−×] \d{1,3} = \?$/.test(g.text),'пример');game.text=g.text}
+  if(own(g,'reason')){assertBackup(plain(g.reason),'причина');game.reason=g.reason}
+  if(own(g,'angle')){assertBackup(typeof g.angle==='number'&&Number.isFinite(g.angle)&&g.angle>=0&&g.angle<360,'колесо');game.angle=g.angle}
+  if(own(g,'choice')){assertBackup(int(g.choice,0,2),'выбор');game.choice=g.choice}
+  if(own(g,'target')){assertBackup(int(g.target,0,2),'цель');game.target=g.target}
+  if(own(g,'targets')){assertBackup(Array.isArray(g.targets)&&g.targets.length>=1&&g.targets.length<=2&&new Set(g.targets).size===g.targets.length&&g.targets.every(n=>int(n,0,2)),'цели');game.targets=g.targets.slice()}
+  if(g.mode==='math')assertBackup(int(game.idx,0,2)&&int(game.end)&&Array.isArray(game.options)&&own(game,'correct')&&own(game,'text'),'активный пример')
+  if(g.mode==='wheel'||g.mode==='spin')assertBackup(plain(game.reason),'причина колеса')
+  if(g.mode==='spin')assertBackup(own(game,'angle'),'сохранённый угол')
+  if(g.mode==='reveal'){
+   const max=g.stage===1?2:1
+   assertBackup(int(game.choice,0,max)&&(green?Array.isArray(game.targets)&&game.targets.every(n=>int(n,0,max)):int(game.target,0,max)),'сохранённый выбор')
+  }
+ }
+ return {balance:x.balance,last:x.last,log,game}
+}
+function cleanBundle(b){
+ assertBackup(isObject(b)&&b.format===BACKUP_FORMAT&&b.version===BACKUP_VERSION&&isObject(b.states),'версия резервной копии')
+ assertBackup(typeof b.savedAt==='string'&&Number.isFinite(Date.parse(b.savedAt)),'дата копии')
+ const states={};for(const k of Object.keys(modesInfo))states[k]=cleanLedger(b.states[k],k)
+ return {format:BACKUP_FORMAT,version:BACKUP_VERSION,savedAt:b.savedAt,states,effects:cleanEffects(b.effects)}
+}
+const activeKey=()=>greenMode?(testMode?'greenTest':'green'):(testMode?'classicTest':'classic')
+const nativeBackup=()=>!!window.Pocket&&typeof Pocket.readBundle==='function'
+let bundle=null,pendingImport=null,loadError=null
+function readOld(raw,fallback){return raw?JSON.parse(raw):fallback}
+function loadBundle(){
+ const raw=nativeBackup()?Pocket.readBundle():localStorage.getItem(BACKUP_KEY)
+ if(raw)return cleanBundle(JSON.parse(raw))
+ const states={};for(const [k,[storage,reader]] of Object.entries(modesInfo)){
+  const old=window.Pocket?Pocket[reader]():localStorage.getItem(storage)
+  states[k]=cleanLedger(readOld(old,emptyLedger()),k)
+ }
+ const fx=window.Pocket?Pocket.effects():localStorage.getItem('polosaFX')
+ return {format:BACKUP_FORMAT,version:BACKUP_VERSION,savedAt:new Date().toISOString(),states,effects:cleanEffects(readOld(fx,{}),true)}
+}
+function persistBundle(next){
+ const raw=JSON.stringify(next)
+ assertBackup(new Blob([raw]).size<=MAX_BACKUP,'объём больше 8 МиБ')
+ if(nativeBackup()){if(!Pocket.writeBundle(raw))throw Error('Внутренняя запись не подтверждена')}
+ else localStorage.setItem(BACKUP_KEY,raw)
+}
+function saveBundle(){
+ if(locked||!bundle)throw Error('Хранилище недоступно')
+ // All game state references point into bundle.states. Commit the complete snapshot atomically.
+ bundle.effects=copyJson(prefs);bundle.savedAt=new Date().toISOString();persistBundle(bundle)
+}
+function decodeImport(text){
+ assertBackup(typeof text==='string'&&new Blob([text]).size<=MAX_BACKUP,'размер файла')
+ const b=JSON.parse(text.replace(/^\uFEFF/,''))
+ if(isObject(b)&&own(b,'format'))return {data:cleanBundle(b),label:'Полная копия: четыре режима, история, партии и эффекты. Все текущие состояния будут заменены.'}
+ // Older manually copied localStorage/SharedPreferences single ledger, no format marker.
+ // It only replaces the mode selected before opening the dialog.
+ assertBackup(bundle!==null,'Для повреждённого хранилища нужна полная копия')
+ const key=activeKey(),next=copyJson(bundle);next.states[key]=cleanLedger(b,key)
+ return {data:next,label:'Старый файл: заменить только «'+modesInfo[key][2]+'». Другие режимы не изменятся.'}
+}
+function backupNotice(msg){$('#backupMessage').textContent=msg||'';$('#backupAlert').textContent=msg||''}
+function showBackupStatus(status){
+ const n=nativeBackup(),s=status||(n?JSON.parse(Pocket.backupStatus()):{})
+ const configured=n&&!!s.folder&&s.access===true
+ $('#backupFolderStatus').textContent=!n?'В браузере внешний файл можно скачать и затем импортировать. Автоматическая внешняя папка недоступна.':configured?'Внешняя папка: '+s.folder:!s.folder?'Внешние копии не настроены; внутренние исчезнут при удалении.':'Доступ к внешней папке потерян: '+s.folder+'. Выбери папку заново.'
+ $('#backupLast').textContent=s.lastFile?'Последняя проверенная копия: '+s.lastFile+'\nГде: '+s.lastWhere+'\nКогда: '+s.lastTime:'Нет подтверждённой внешней копии.'
+ if(s.error)$('#backupLast').textContent+='\nОшибка: '+s.error
+ $('#backupAuto').checked=!!s.auto;$('#backupAuto').disabled=!configured
+ $('#copyBackup').disabled=!configured||!bundle;$('#exportBackup').disabled=!bundle
+ $('#backupNativeOptions').hidden=!n
+ $('#backupIndicator').textContent=n?(s.error?'Ошибка внешней копии':configured?(s.lastFile?'Внешняя копия проверена':'Папка есть · копии пока нет'):'Внешние копии не настроены'):'Экспорт JSON'
+}
+function openBackup(){pendingImport=null;$('#backupConfirm').hidden=true;backupNotice('');showBackupStatus();$('#backupDialog').showModal()}
+function exportBackup(){
+ if(!bundle)return backupNotice('Нет сохранений для экспорта')
+ if(nativeBackup()){Pocket.exportBackup();backupNotice('Выбери место сохранения. Ожидаю подтверждения записи.');return}
+ const data=JSON.stringify(bundle),a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'application/json'}))
+ a.href=url;a.download='Polosa-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+ backupNotice('Браузеру передан JSON для скачивания. Проверь файл в «Загрузках»; браузер не подтверждает сохранение на диск.')
+}
+function importBackup(){if(nativeBackup())Pocket.importBackup();else $('#backupInput').click()}
+async function readBrowserBackup(input){
+ const f=input.files&&input.files[0];input.value='';if(!f)return
+ try{assertBackup(f.size<=MAX_BACKUP,'файл больше 8 МиБ');stageImport(await f.text(),'Файл: '+f.name)}catch(e){backupNotice('Импорт отклонён. '+e.message)}
+}
+function stageImport(text,label){
+ pendingImport=null;$('#backupConfirm').hidden=true
+ try{
+  const parsed=decodeImport(text);pendingImport=parsed.data
+  $('#backupReview').textContent=label+'\n'+parsed.label+'\nДата копии: '+new Date(parsed.data.savedAt).toLocaleString('ru-RU')
+  $('#backupConfirm').hidden=false;backupNotice('Проверь, затем подтверди восстановление.')
+ }catch(e){backupNotice('Импорт отклонён. Текущие данные сохранены. '+e.message)}
+}
+function cancelImport(){pendingImport=null;$('#backupConfirm').hidden=true;backupNotice('Восстановление отменено.')}
+function confirmImport(){
+ if(!pendingImport)return
+ const next=copyJson(pendingImport)
+ try{persistBundle(next)}catch(e){backupNotice('Внутренняя запись не подтверждена. Текущие данные не заменены. '+e.message);return}
+ pendingImport=null;$('#backupConfirm').hidden=true;bundle=next
+ clearInterval(timer);clearTimeout(spinTimer);cancelAnimationFrame(spinFrame)
+ Object.assign(prefs,next.effects);for(const k of Object.keys(prefs)){const el=$('#'+k);el[el.type==='checkbox'?'checked':'value']=prefs[k]}syncPrefs()
+ locked=false;loadError=null;$('#saveError').hidden=true;$('#gameUi').hidden=false
+ switchMode(testMode,true,greenMode)
+ backupNotice('Копия восстановлена. Внутренние данные записаны атомарно. Незавершённая партия продолжится по сохранённому времени.');showBackupStatus()
+}
+window.onPolosaBackupEvent=e=>{
+ showBackupStatus(e.status)
+ if(e.type==='import')stageImport(e.contents,e.message);else backupNotice(e.message)
+}
+
+const prefs={...effectDefaults}
+try{bundle=loadBundle();Object.assign(prefs,bundle.effects)}catch(e){loadError=e;bundle=null}
 const panel=$('#sound')
 let ac,fxBus,musicBus,beat=0,nextBeat=0,spinFrame,warning
 function syncPrefs(){
@@ -153,8 +305,7 @@ for(const key of Object.keys(prefs)){
   prefs[key]=prop==='checked'?input.checked:+input.value
   syncPrefs()
   if(key==='touch')pulse()
-  const data=JSON.stringify(prefs)
-  if(window.Pocket)Pocket.setEffects(data);else localStorage.setItem('polosaFX',data)
+  try{saveBundle()}catch(e){errorPage();backupNotice(e.message)}
  }
 }
 syncPrefs()
@@ -289,7 +440,7 @@ let db,timer,screen,shownDay,locked=false
 function errorPage(){
  locked=true
  clearInterval(timer)
- $('main').innerHTML='<h2>Не удалось сохранить или прочитать данные</h2><p>Освободи место и перезапусти приложение. Не очищай его данные.</p>'
+ $('#saveError').hidden=false;$('#gameUi').hidden=true
 }
 let testMode=false,spinTimer
 function switchEdition(green){switchMode(testMode,false,green)}
@@ -298,8 +449,7 @@ function switchMode(test,initial=false,green=greenMode){
  cancelAnimationFrame(spinFrame);clearTimeout(spinTimer)
  clearInterval(timer)
  try{
-  const raw=window.Pocket?(green?(test?Pocket.readGreenTest():Pocket.readGreen()):(test?Pocket.readTest():Pocket.read())):localStorage.getItem(green?(test?'polosaGreenTest':'polosaGreen'):(test?'polosaTest':'polosa3'))
-  const next=raw?JSON.parse(raw):{balance:0,last:'',log:[],game:null}
+  const next=bundle.states[green?(test?'greenTest':'green'):(test?'classicTest':'classic')]
   testMode=test;greenMode=green
   db=next
   document.body.classList.toggle('test',test)
@@ -316,9 +466,7 @@ function replay(){
 function save(){
  if(locked)throw Error('storage')
  try{
-  const s=JSON.stringify(db)
-  if(window.Pocket){if(!(greenMode?(testMode?Pocket.writeGreenTest(s):Pocket.writeGreen(s)):(testMode?Pocket.writeTest(s):Pocket.write(s))))throw Error('write')}
-  else localStorage.setItem(greenMode?(testMode?'polosaGreenTest':'polosaGreen'):(testMode?'polosaTest':'polosa3'),s)
+  saveBundle()
  }catch(e){errorPage();throw e}
 }
 function show(title,msg,body,pic,tag){
@@ -532,6 +680,10 @@ function stats(limit=30){
  show(testMode?'Статистика теста':'Статистика','Баланс · '+money(db.balance),'<div class="stack">'+back()+body+back()+'</div>','gem','ЗА ВСЁ ВРЕМЯ')
 }
 try{
+ if(loadError)throw loadError
+ // Initial migration writes one complete checkpoint; original legacy keys are untouched.
+ if(!(nativeBackup()?Pocket.readBundle():localStorage.getItem(BACKUP_KEY)))persistBundle(bundle)
+ showBackupStatus()
  switchMode(false,true)
  setInterval(refreshClock,250)
  document.addEventListener('visibilitychange',refreshClock)

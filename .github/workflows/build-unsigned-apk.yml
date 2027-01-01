@@ -1,0 +1,42 @@
+name: Polosa 0.8 unsigned APK
+on:
+  push:
+    branches:
+      - green-game-0.8
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Ensure Android 35 tools
+        run: |
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar" || sdkmanager "platforms;android-35"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" || sdkmanager "build-tools;35.0.0"
+      - name: Build unsigned application
+        run: UNSIGNED=1 bash build.sh
+      - name: Verify package, assets and bytecode
+        run: |
+          set -e
+          apk=Polosa-0.8-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | tee /tmp/polosa-badging.txt
+          grep -F "package: name='ru.graund.probabilityband' versionCode='8' versionName='0.8'" /tmp/polosa-badging.txt
+          unzip -t "$apk"
+          unzip -p "$apk" assets/index.html | cmp - assets/index.html
+          unzip -p "$apk" classes.dex > /tmp/polosa-classes.dex
+          grep -aFq readGreenTest /tmp/polosa-classes.dex
+          grep -aFq writeGreen /tmp/polosa-classes.dex
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 "$apk"
+          sha256sum "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Polosa-0.8-unsigned
+          path: Polosa-0.8-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
